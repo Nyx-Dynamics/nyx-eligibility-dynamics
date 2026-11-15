@@ -1,6 +1,15 @@
+# Numerical and statistical analysis
 numpy
 scipy
 pandas
 statsmodels
 scikit-learn
+
+# Figure generation
+matplotlib
+
+# Manuscript and CROI document generation
+python-docx
+
+# Reproducibility / verification tests
 pytest
