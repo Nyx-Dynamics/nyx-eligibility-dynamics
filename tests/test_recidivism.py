@@ -7,10 +7,10 @@ episodes a person has had or how recently they were released. Carceral contact
 is not like that: it is recurrent, concentrated in a minority, and the hazard is
 highest immediately after release.
 
-Remark 2 argues E.1 is not needed for the cancellation, because with eta = 1 and
-infection-independent movement the weight collapses by the law of total
-probability to Pr{Z(t)=E}/pi_E = 1, which uses only stationarity. This tests
-that argument against a process that violates E.1 in every way that matters:
+Remark 2 allows cancellation under history-dependent movement when the
+susceptible reference continuation preserves observability and acquisition
+weighting leaves its mean unchanged. This simulation draws infection
+independently of movement history and uses:
 
   * Weibull free periods with shape < 1, so the hazard of returning to custody
     DECREASES with time since release -- textbook recidivism, strongly
@@ -18,9 +18,9 @@ that argument against a process that violates E.1 in every way that matters:
   * lognormal heterogeneity in individual propensity, so movement is
     concentrated rather than uniform.
 
-Population parameters are constant in calendar time, so the process is
-stationary though not Markov. That is the distinction the test isolates: the
-cancellation needs stationarity, not memorylessness.
+The simulation uses constant population parameters and a long burn-in to
+approximate movement equilibrium. Weibull free spells retain dependence
+on time since release.
 """
 import math
 
@@ -52,7 +52,7 @@ def _population(rng, n, shape=0.6, mean_free=1.05, mean_jail=32 / 365.25,
     at_t = np.empty(n, bool)
     at_inf = np.empty(n, bool)
     for i in range(n):
-        # start mid-free-period so the process is in equilibrium, not at a renewal
+        # Start within a free spell and let the burn-in approach equilibrium.
         t = rng.weibull(shape) * scale[i] * rng.random()
         seq = [t]
         while t < horizon:
