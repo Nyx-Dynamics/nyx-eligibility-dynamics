@@ -28,5 +28,13 @@ manuscript/PaperA.pdf
 
 # Generated deliverable: every file has a tracked source.
 preprint/
+outputs/submission/
+manuscript/Supplement.pdf
+data/wang_2025.pdf
+data/PaperA_v2_wording_section_headers_review.md
+data/Paper_A_rebuilt_draft1_review.md
+data/WileyDesign/
+sim/
+editorial/
 data/cephia_documentation.html
 data/external/

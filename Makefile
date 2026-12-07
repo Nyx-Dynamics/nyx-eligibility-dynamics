@@ -9,7 +9,8 @@
 #   make docx          compile the CROI submission packet to a single .docx
 #   make manuscript    assemble Paper A figures/tables under final numbers
 #   make draft         concatenate the sections into one readable draft
-#   make tex           convert the sections to LaTeX and build PaperA.pdf
+#   make tex           rebuild the historical Markdown-based preprint
+#   make sim           compile the V5 submission from its own LaTeX
 #   make preprint      gather everything needed to post, into preprint/
 #   make check-refs    verify every figure and table is present and cited
 #   make all           verify + figures
@@ -23,8 +24,12 @@ OUT      := outputs
 OFFLINE := reproduce_pan mortality_threshold validate_theorems frailty_mixture \
            wang_comparator eta_surface inter_test_process
 DATADEP := empirical_phi
+SUBMISSION := manuscript/submission
+SUBMISSION_FILES := manuscript.tex supplement.tex references_clean.bib \
+                    figure_1.png figure_2.png figure_3.png figure_s1.png figure_s2.png
+SUBMISSION_OUT := $(abspath $(OUT)/submission)
 
-.PHONY: all verify verify-fast figures figures-full croi-figure figure-redraw submission-fig docx manuscript draft tex preprint \
+.PHONY: all verify verify-fast figures figures-full croi-figure figure-redraw submission-fig docx manuscript draft tex preprint sim \
         check-refs \
         clean check-env \
         $(OFFLINE) $(DATADEP)
@@ -103,6 +108,28 @@ tex: check-env
 # manuscript and tex first, or the package will be built from stale artifacts.
 preprint: check-env
 	@cd $(ANALYSIS) && $(PY) build_preprint.py
+
+# The submission sources are independent of the historical Markdown generator.
+sim:
+	@for file in $(SUBMISSION_FILES); do \
+	  test -s "$(SUBMISSION)/$$file" || { \
+	    echo "Missing submission source $(SUBMISSION)/$$file" >&2; exit 1; \
+	  }; \
+	done
+	@mkdir -p "$(SUBMISSION_OUT)"
+	@for file in $(SUBMISSION_FILES); do \
+	  if ! cmp -s "$(SUBMISSION)/$$file" "$(SUBMISSION_OUT)/$$file"; then \
+	    cp "$(SUBMISSION)/$$file" "$(SUBMISSION_OUT)/$$file" || exit 1; \
+	  fi; \
+	done
+	@cd "$(SUBMISSION_OUT)" && latexmk -pdf -interaction=nonstopmode -halt-on-error \
+	  -file-line-error manuscript.tex supplement.tex
+	@if grep -Ei 'undefined (on input line|citations|references)|empty bibliography' \
+	  "$(SUBMISSION_OUT)/manuscript.log" "$(SUBMISSION_OUT)/supplement.log"; then \
+	  exit 1; \
+	else \
+	  test $$? -eq 1; \
+	fi
 
 # Non-zero exit if any numbered item is missing or uncited. Suitable for CI.
 check-refs: check-env
