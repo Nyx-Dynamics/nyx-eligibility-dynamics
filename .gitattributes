@@ -1,1 +1,3 @@
 data/bjs/**/*.csv text eol=lf
+manuscript/submission/*.tex -text
+manuscript/submission/*.bib -text

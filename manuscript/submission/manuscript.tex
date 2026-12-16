@@ -1,0 +1,1062 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{newtxtext}
+\usepackage{amsmath,amssymb,amsthm}
+
+% Greek and symbols reach the prose as literal Unicode rather than as math, so
+% pnglatex needs them declared. Mapped to math equivalents so they typeset the
+% same as the surrounding notation.
+\DeclareUnicodeCharacter{03A9}{\ensuremath{\Omega}}
+\DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
+\DeclareUnicodeCharacter{03B7}{\ensuremath{\eta}}
+\DeclareUnicodeCharacter{03B8}{\ensuremath{\theta}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\DeclareUnicodeCharacter{03C1}{\ensuremath{\rho}}
+\DeclareUnicodeCharacter{03C6}{\ensuremath{\varphi}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{207B}{\ensuremath{^{-}}}
+\DeclareUnicodeCharacter{00B9}{\ensuremath{^{1}}}
+\DeclareUnicodeCharacter{00B7}{\textperiodcentered}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+
+\usepackage{booktabs,longtable,array,calc}
+% pandoc's longtable column specs use \real{} from calc; without it every
+% table raises "Missing number" and typesets at zero width.
+\usepackage{caption}
+\captionsetup{labelformat=empty,justification=raggedright,singlelinecheck=false}
+\captionsetup[table]{labelformat=simple,labelsep=period}
+\captionsetup[figure]{labelformat=simple,labelsep=period}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\usepackage{graphicx}
+\graphicspath{{./}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,doi=true,url=true,isbn=false]{biblatex}
+\addbibresource{references_clean.bib}
+\AtBeginDocument{\let\cite\supercite}
+
+% The section files carry their own numbers in the heading text ("3.2 The
+% recency function"), so LaTeX's automatic numbering produced "0.4.2 3.2 ...".
+% Suppress it and let the prose numbering stand, which is what every
+% cross-reference in the text refers to.
+\setcounter{secnumdepth}{-2}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\title{Temporary Loss of Eligibility and Bias in\\
+Cross-Sectional HIV Incidence Estimation}
+\author{A.C.\ Demidont, DO\textsuperscript{1}%
+\thanks{ORCID: 0000-0002-9216-8569; corresponding author: \href{mailto:ac.demidont@outlook.com}{ac.demidont@outlook.com}.}
+\and Andrew G. Letizia, MD, FIDSA\textsuperscript{2}
+\\[0.5em] \small \textsuperscript{1}Nyx Dynamics LLC, Philadelphia, PA
+\\ \small \textsuperscript{2}Chief, Division of Infectious Diseases; Professor of Medicine,
+\\ \small Jacobs School of Medicine and Biomedical Sciences, University at Buffalo, Buffalo, NY}
+\date{November 24, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Recency assays support cross-sectional HIV incidence estimation for counterfactual-placebo designs when randomized placebo controls are infeasible. Eligibility at survey can differ from eligibility at acquisition because of incarceration, migration, or other movement. We represent eligibility as a finite-state process and express the probability limit of the adjusted incidence estimator as a recency-weighted integral of historical observability.
+
+Temporary unobservability cancels exactly under susceptible movement equilibrium, a demographically stationary observable susceptible pool, acquisition balanced with respect to future observability, infection-independent movement, and no absorbing loss. This applies to history-dependent movement. Equal state-average acquisition hazards suffice in the Markov specialization, while the general result requires zero covariance between history-specific acquisition intensity and the probability of being observable at survey. Cancellation also holds within mixtures satisfying the stratum and pooling assumptions.
+
+Bias can arise through absorbing loss, differential acquisition, infection-dependent movement, or departures from equilibrium. With a stationary susceptible pool replenished by HIV-negative entrants, mortality of 0.040 per year gave 2.1\% attenuation. State-dependent acquisition can attenuate or inflate the estimate and was evaluated by sensitivity analysis. An independently written generative simulator checked the numerical results. The fraction temporarily unobservable alone cannot determine whether an incidence correction is warranted.
+\end{abstract}
+
+\noindent\textbf{Keywords:} cross-sectional HIV incidence; recent infection testing algorithm; eligibility; selection bias; identifiability; counterfactual placebo
+
+\section{1. Introduction}
+
+Randomized placebo control is no longer ethically available for HIV pre-exposure prophylaxis efficacy trials. Where an effective agent exists the comparator must be constructed, and cross-sectional incidence estimation from recency assays has become the primary means of constructing it \cite{parkin2023,gao2026lima}. A single survey of an at-risk population, combined with an assay that distinguishes recent from long-standing infection, yields an estimate of the background incidence a trial population would have experienced without the intervention. The estimator of Kassanjee and colleagues \cite{kassanjee2012}, placed on a formal footing by Gao and Bannick \cite{gao2022}, now anchors this design. It has since been extended to incorporate prior-test information \cite{bannick2024}, covariate transport for population heterogeneity \cite{wang2025}, and selection arising from survey attendance and prior-testing exclusion \cite{pan2026}, and its empirical performance has been assessed in trial populations \cite{klock2021}.
+
+The estimator is defined on an eligible population, and eligibility is assessed at the moment of survey: an individual contributes if they are alive, present in the catchment, and reachable for screening. Infection occurred earlier, potentially up to two years earlier, which is the span the recency window covers. Over that interval people move. They enter and leave custody, are displaced or rehoused, are hospitalised, migrate, and die. Some who were observable when they acquired HIV are not observable when the survey is taken; others who were unobservable at acquisition have returned by then. Every extension above takes eligibility at survey as a primitive, a time-indexed indicator whose value is given.
+
+Existing approaches handle eligibility change through sufficient conditions that bound its consequences. Gao and Bannick \cite{gao2022} require restricted incidence and prevalence to equal their unrestricted counterparts over the window, a condition that holds approximately when only a small proportion of subjects move in and out of the eligible population. That is a reasonable approximation when movement is rare, and it is silent when movement is common, which is the case in the populations where counterfactual-placebo designs are most needed. Among people who inject drugs in United States catchments, six to eight per cent of person-time is spent in custody alone, and the figure is higher in some cities.
+
+Temporary absence may appear to imply downward bias, especially when the individuals who leave the observable population have elevated HIV exposure. Our earlier analysis adopted that interpretation. It does not hold generally. Infections withheld from the recent count, acquired while observable but unobservable at survey, are offset by infections returned to it, acquired while unobservable and observable again by survey. Whether the two balance depends on the movement process and the acquisition hazards, not on the volume of movement.
+
+This paper refines the eligibility indicator instead of replacing it, writing \(A(t)=\mathbb{1}\{Z(t)=E\}\) for a process \(Z\) on a finite state space comprising an observable state, temporarily unobservable living states permitting return, and an absorbing state. We retain the eligibility indicator, target estimand, and recency calibration.
+Explicit eligibility-process conditions replace selected sufficient assumptions
+about infection times among people eligible at survey. The historical weight
+also describes departures from those conditions. The refinement yields the conditions under which temporary movement cancels, a characterization of the four mechanisms that break the cancellation and the direction of bias each produces, and a composition with the screening-stage selection of Pan and colleagues. Published inputs inform the sensitivity scenarios, and an independently written simulator checks the numerical predictions.
+
+The refinement concerns eligibility dynamics rather than assay calibration. Its principal cancellation result holds for any admissible recency function and does not depend on a particular mean duration of recent infection (§3.1). Two methodological distinctions follow. The recency function used by Gao and Bannick conditions on eligibility at survey and therefore carries no eligibility-survival component, whereas Kassanjee's original formulation embeds one, so eligibility dynamics must enter \emph{once}, explicitly, through a population process; a treatment that both models the transitions and deflates the recency window counts the same mechanism twice. And the population process operates upstream of the survey-attendance and prior-testing selection formalized by Pan and colleagues, composing with that selection instead of replacing it, so we model custody, mortality, attendance and testing-based exclusion at separate stages.
+
+The analysis identifies the conditions under which temporary changes in eligibility cancel and the mechanisms by which this cancellation fails. Among these, state-dependent HIV acquisition is especially consequential: when acquisition hazards differ between observable and temporarily unobservable states, movement can produce either attenuation or inflation of the estimated incidence. The resulting framework provides a basis for investigating acquisition dynamics across incarceration and community reentry using longitudinal clinical data.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{2. Methods}
+
+\subsection{2.1 Cross-sectional incidence estimator and estimand}
+
+Let \(T\) be the calendar time of HIV infection and \(t\) the calendar time of cross-sectional sampling, and write \(U = t-T\) for infection duration. Following Gao \& Bannick, let \(A(t)\) indicate eligibility at \(t\): whether the individual would be eligible for inclusion in a cross-sectional survey of the target population, a minimum requirement being that they are alive.
+
+We retain \(A(t)\), the observable-state incidence estimand, and the
+recency-calibration definitions. We model the eligibility process explicitly
+and derive when the eligible infection-time distribution is uniform over
+the recency window. The historical weight also applies when that distribution
+is not uniform. Corollary 1 gives the stationary single-state recovery. As Remark 4a shows, the cancellation result is independent of assay calibration. Let \(Z(t)\) be a stochastic process on
+
+\[
+\mathcal{S} = \mathcal{L}\cup\{X\}, \qquad \mathcal{L}=\{E, O_1,\dots,O_m\},
+\]
+
+where
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\(E\), observable}: alive, resident in the catchment, reachable for trial screening;
+\item
+  \textbf{\(O_1,\dots,O_m\), temporarily unobservable}: living states permitting return to \(E\), such as custody, long-distance displacement or prolonged hospitalisation;
+\item
+  \textbf{\(X\), absorbing}: death or permanent departure from the catchment.
+\end{itemize}
+
+Gao \& Bannick's indicator is the \(E\)-marginal of this process:
+
+\[
+A(t) = \mathbb{1}\{Z(t)=E\}.
+\]
+
+Their definitions carry over unchanged: \(\varphi(u) = \Pr(M\in\mathcal{R}\mid T=t-u,\,A(t)=1)\) is the duration-specific test-recent probability, \(\Omega_{T^*}=\int_0^{T^*}\varphi(u)\,du\) the mean duration of recent infection, \(\beta_{T^*}\) the false-recency rate, and
+
+\[
+\lambda(t)=\Pr(T=t\mid T\ge t,\,A(t)=1),\qquad p(t)=\Pr(T\le t\mid A(t)=1).
+\]
+
+As in Gao and Bannick, this point-event notation represents the instantaneous
+incidence hazard, so that as \(\Delta t\downarrow0\),
+\[
+\Pr(t\leq T<t+\Delta t\mid T\geq t,A(t)=1)
+=\lambda(t)\Delta t+o(\Delta t).
+\]
+
+\textbf{Remark 1 (choice of recency function).} Gao \& Bannick's Remark 1 notes that Kassanjee's original window period is \(\int_0^{T^*}P_R(u)\,du\) with
+
+\[
+P_R(u)=\Pr\big(A(t)=1,\ M\in\mathcal{R}\mid T=t-u,\ A(t-u)=1\big),
+\]
+
+which embeds an eligibility-survival component, whereas \(\varphi(u)\) conditions on \(A(t)=1\) and does not. We adopt \(\varphi\), so that eligibility dynamics appear once, explicitly, in the transition process of §2.2. Because \(\varphi\) conditions on eligibility at \(t\), it does not itself encode the probability of returning to the observable state from an earlier state. Theorem 1 incorporates that probability explicitly by weighting the recency function with the population transition process. The error to avoid is doing both: once the transition is represented explicitly through \(P_1(u)\) or \(w_t(u)\), additionally replacing \(\Omega_{T^*}\) by a survival-deflated window counts the same process twice.
+
+\textbf{Estimand.} We target
+
+\[
+\lambda_E(t) = \text{HIV incidence per unit observable susceptible person-time at } t,
+\]
+
+Gao \& Bannick's \(\lambda(t)\) under the refinement above, and the quantity a counterfactual-placebo design requires, since trial enrollees are drawn from \(\{Z(t)=E\}\). Where state-specific acquisition hazards differ, write \(\lambda_k(\tau)\) for state \(k\in\mathcal{L}\) and define \textbf{relative acquisition hazards}
+
+\[
+\eta_k(\tau) = \lambda_k(\tau)/\lambda_E(\tau), \qquad \eta_E\equiv 1 .
+\]
+
+\subsection{2.2 Eligibility-transition model}
+
+Let \(Q_0,Q_1\) be the generators of \(Z(\cdot)\) before and after infection, each on \(\mathcal{S}\) with \(X\) absorbing, and let \(P_1(u)=\exp(Q_1u)\). Define the \textbf{return vector} restricted to living states,
+
+\[
+\mathbf{p}_E(u) = \big([P_1(u)]_{kE} : k\in\mathcal{L}\big)^{\!\top},
+\]
+
+and collect susceptible counts over living states only,
+
+\[
+\mathbf{n}_0(\tau) = \big(n_{0k}(\tau):k\in\mathcal{L}\big)^{\!\top},
+\qquad
+\boldsymbol\lambda(\tau)=\big(\lambda_k(\tau):k\in\mathcal{L}\big)^{\!\top}.
+\]
+
+Restricting to \(\mathcal{L}\) avoids any question of susceptible person-time in the absorbing state.
+
+\begin{quote}
+\textbf{Assumption E.1 (Markov movement).} \(Z(\cdot)\) is a time-homogeneous Markov jump process on \(\mathcal{S}\) with \(X\) absorbing.
+
+\textbf{Assumption E.2 (path-independent assay response).} Given \(U=u\) and \(Z(t)=E\), the assay response is independent of \(\{Z(s):s<t\}\): \(\varphi(u)\) does not depend on the route by which the individual reached \(E\).
+
+\textbf{Assumption E.3 (infection-independent movement).} Given movement history and conditioning covariates at acquisition, the subsequent movement law among incident cases equals the susceptible reference continuation law for the same history and covariates. In the CTMC specialization both conditional laws are determined by the current state, and this equality is \(Q_1=Q_0\).
+\end{quote}
+
+E.1 concerns memory structure; E.3 concerns whether infection alters the transition law. They are stated separately because they fail differently and because M3 in §2.6 requires E.3 to have an identity of its own.
+
+\textbf{Remark 2 (role of E.1).} The Markov assumption is used for the matrix-exponential calculations. Corollary 2 also allows history-dependent movement. Its proof averages over the histories of susceptible individuals at acquisition, weighted by their acquisition intensities. Cancellation holds when the susceptible reference continuation preserves the observable fraction and acquisition weighting leaves that continuation probability unchanged. Equal state-average hazards suffice for the latter step when continuation depends only on the current state.
+
+Carceral contact is recurrent, and the elevated hazard of reincarceration shortly after release provides a relevant departure from E.1. A simulation with acquisition independent of movement history and an explicitly non-Markov recidivism process (Weibull free periods with decreasing hazard, so re-incarceration is most likely soon after release, together with lognormal heterogeneity in propensity) gives \(\hat\lambda/\lambda_E = 1.003 \pm 0.013\) at 12.5\% of person-time unobservable, with 12\% of infections acquired in custody (see Data and code availability).
+
+Reference equilibrium can fail in practice. If individual propensity escalates over a lifetime and population occupancy drifts across the recency window, condition (1) fails (mechanism M4b), regardless of whether E.1 holds. E.1 is retained in what follows because the closed forms of §2.4--2.5 and the numerical work of §4 are computed with matrix exponentials, which do require the Markov property.
+
+\subsection{2.3 Recent-infection count under dynamic eligibility}
+
+\textbf{Theorem 1.} \emph{Under E.1--E.2, neutral cross-sectional sampling with inclusion probability \(\kappa_t\) common to observable HIV-positive and HIV-negative individuals, and a measurable duration-specific response \(0\le\varphi\le1\) with
+\(\beta_{T^*}=0\) and \(\varphi(u)=0\) for \(u>T^*\). Assume finite expected
+counts and that infections acquired before catchment entry do not contribute
+to the recent count. Then}
+
+\[
+\boxed{\;
+\mathbb{E}[N_{\mathrm{rec}}(t)]
+=
+\kappa_t\!\int_0^{T^*}\!
+\varphi(u)\;
+\mathbf{n}_0(t-u)^{\!\top}\mathrm{diag}\big(\boldsymbol\lambda(t-u)\big)\,\mathbf{p}_E(u)
+\;du,
+\qquad
+\mathbb{E}[N_-(t)] = \kappa_t\, n_{0E}(t),
+\;}
+\]
+
+\emph{where \(\kappa_t\in(0,1]\) is the probability that an observable individual is included in the cross-sectional sample, assumed common to HIV-positive and HIV-negative observable individuals.}
+
+Proof in §S7.
+
+Because \(\kappa_t\) multiplies both expectations, it cancels in Theorem 2.
+The analysis preserves the separation between population dynamics, neutral
+cross-sectional sampling, survey attendance, and prior-testing eligibility.
+The latter two selection mechanisms are defined in §2.7.
+
+Expanded, the integrand is
+
+\[
+\lambda_E n_{0E}(t-u)[P_1(u)]_{EE}
++\sum_{j=1}^{m}\lambda_{O_j} n_{0O_j}(t-u)[P_1(u)]_{O_jE},
+\]
+
+so the observed recent count receives contributions from infections acquired in every living state, weighted by the probability of having returned to \(E\) by \(t\). Infections acquired while temporarily unobservable and followed by re-entry are counted; infections acquired in \(E\) and followed by exit are not.
+
+\textbf{Remark 3 (false recency).} The principal results use
+\(\beta_{T^*}=0\). With a correct constant false-recency rate among sampled
+long-duration positives, the adjusted census estimator replaces
+\(\varphi(u)\) by \(\varphi(u)-\beta_{T^*}\) in the incidence integral and uses
+\(\Omega_{T^*}-\beta_{T^*}T^*\) in the denominator. Section S7 gives the
+derivation and the additional condition needed after screening. Section
+S9 compares zero and 1.5\% false recency in a worked census example.
+
+\textbf{Remark 4 (both sides of the population process).} Theorem 1 addresses the objection that eligibility dynamics act on the HIV-negative denominator as well as on recent positives. Both appear explicitly: the numerator integrates \(\mathbf{n}_0(t-u)\) across the recency window, the denominator evaluates \(n_{0E}\) at \(t\). No cancellation is assumed; whether one occurs is settled in §2.5.
+
+\subsection{2.4 Asymptotic behavior of the adjusted estimator}
+
+Define the \textbf{transition--acquisition weight} and the \textbf{source-evolution factor}
+
+\[
+s_t(u)
+=
+\frac{\displaystyle\sum_{k\in\mathcal{L}}\pi_k(t-u)\,\eta_k(t-u)\,[P_1(u)]_{kE}}{\pi_E(t-u)},
+\qquad
+g_E(u;t)=\frac{n_{0E}(t-u)}{n_{0E}(t)},
+\]
+
+with \(\pi_k(\tau)=n_{0k}(\tau)/\sum_{\ell\in\mathcal{L}}n_{0\ell}(\tau)\), and let
+
+\[
+\boxed{\;w_t(u) = s_t(u)\,g_E(u;t)\;}
+\]
+
+be the \textbf{historical observability weight}.
+
+The matrix element \([P_1(u)]_{kE}\) is the CTMC probability of being
+observable at survey for someone infected in state \(k\). For history-dependent
+movement, Corollary 2 uses the acquisition intensity and continuation
+probability on the full history space.
+
+\textbf{Theorem 2.} \emph{Under Theorem 1, suppose
+\(\lambda_E>0\) is constant over \([t-T^*,t]\), the observable susceptible
+count is positive at survey and almost everywhere in the window, and
+\(0<\Omega_{T^*}<\infty\). Assume the recent and negative counts, divided by
+a common population scale, converge in probability to the corresponding
+normalized expectations, with positive limiting negative count. Then}
+
+\[
+\boxed{\;
+\frac{\hat\lambda}{\lambda_E}
+\;\xrightarrow{\;p\;}\;
+\frac{\displaystyle\int_0^{T^*}\varphi(u)\,w_t(u)\,du}{\Omega_{T^*}}
+\;}
+\]
+
+\emph{and \(\hat\lambda\) is consistent for \(\lambda_E(t)\) if and only if the \(\varphi\)-weighted average of \(w_t\) equals one.}
+
+Proof in §S7. E.3 is unnecessary here because the formula uses the
+post-acquisition generator \(Q_1\). The ratio requires convergence of the
+scaled counts, which holds, for example, under independent sampling with
+fixed limiting category probabilities. The derivation uses the acquisition and continuation laws in Theorem 1 without imposing infection-time uniformity.
+
+\textbf{Corollary 0 (constant-growth special case).} If the living-state composition is stable over the window and \(n_{0E}\) grows at constant rate \(\rho\), then \(s_t(u)=s(u)\) with \(\pi\) evaluated anywhere in the window and \(g_E(u;t)=e^{-\rho u}\), so \(w_t(u)=s(u)e^{-\rho u}\).
+
+This is the form used in the empirical sections. The general statement is retained in Theorem 2 because composition drift is itself one of the bias mechanisms (M4), and factorising \(\pi\) at \(t\) would assume it away.
+
+\subsection{2.5 Conditions for consistency}
+
+For arbitrary movement histories, a single balance identity links the
+unstratified and stratified results. Let \(s=t-u\) and let \(K^1_{s,t}(h)\)
+be the probability of observability at survey for someone acquiring at
+\(s\) with susceptible history \(h\). Use the susceptible history law
+\(\mu_s\) and intensity \(a_s\) defined below. With positive observable
+incidence locally constant and no additional contribution from infections
+acquired before catchment entry, the history-level weight is
+\[
+w_t(u)=g_E(u;t)\,
+\frac{\mathbb{E}_{\mu_s}\!\left[a_s(H_s)K^1_{s,t}(H_s)\right]}
+     {\mathbb{E}_{\mu_s}\!\left[a_s(H_s)\mathbf{1}\{Z(s)=E\}\right]} .
+\]
+The numerator times the living susceptible count at \(s\) is acquisition
+flow ending observable at survey. The denominator times the same count
+is the instantaneous acquisition flow in \(E\) at \(s\). The factor
+\(g_E\) converts this past count to the survey-time denominator. Under
+the equilibrium and state-mean hypotheses of Corollary 2, this reduces
+to the covariance identity in §S7.
+
+\textbf{Corollary 1 (Gao--Bannick recovery).}
+In the single living state \(E\) with no transitions, \(s_t(u)=1\).
+With constant observable incidence and demographic equilibrium
+\(n_{0E}(t-u)=n_{0E}(t)\), Theorem 2 gives \(w_t(u)=1\) and recovers
+consistency of the original zero-FRR estimator. Gao and Bannick's
+Assumption C links the survey-eligible histories to the corresponding
+earlier calendar-time incidence and prevalence. Assumption D holds
+those calendar-time quantities constant over the window. Together they
+give a constant infection-time density on that window under their
+assay conditions \cite{gao2022}. The single-state count argument here
+recovers that density through constant susceptible counts and incidence.
+
+\textbf{Corollary 2 (exact cancellation).}
+Retain path-independent recency response, zero FRR with finite support,
+neutral sampling, the positive calibration and count and local incidence
+conditions of Theorem 2, and the exclusion of pre-entry infections from
+the recent count. The CTMC hypothesis is waived. For \(s=t-u\), let \(\mu_s\) be the distribution
+of full movement histories \(h\) among living susceptibles just before \(s\), including any covariates used to condition the continuation and acquisition laws,
+\(a_s(h)\) their acquisition intensity, and \(K_{s,t}(h)\) the probability
+of being observable at \(t\) under the susceptible reference movement law. Suppose that for almost every \(u\) in the
+recency window:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{Susceptible movement equilibrium.} The susceptible state distribution
+  is constant, \(\boldsymbol\pi\), with \(\pi_E>0\), and reference continuation
+  preserves its observable fraction: \(\int K_{s,t}\,d\mu_s=\pi_E\).
+\item
+  \emph{Observable susceptible demographic stationarity.}
+  \(g_E(u;t)\equiv1\).
+\item
+  \emph{Acquisition invariance for observability.} The mean acquisition
+  intensity within each occupied state is \(\lambda_E>0\), and
+  \(\operatorname{Cov}_{\mu_s}(a_s,K_{s,t})=0\).
+\item
+  \emph{Infection-independent movement for observability.} The conditional
+  probability of observability at \(t\) among those acquiring at \(s\) with
+  history \(h\) equals \(K_{s,t}(h)\) for acquisition-almost every history.
+  The full conditional law equality in E.3 suffices.
+\item
+  \emph{No absorbing loss.} Movement remains within \(\mathcal L\).
+\end{enumerate}
+
+\emph{Then \(w_t(u)=1\) almost everywhere in the recency window and
+\(\hat\lambda\xrightarrow{p}\lambda_E\), including for history-dependent movement.}
+Under the five conditions the incident flow ending observable at survey
+is constant across the recency window. This supplies the uniform
+infection-time density over that window among corresponding survey-eligible
+cases.
+
+A stationary reference path law whose histories at \(s\) have law \(\mu_s\)
+suffices for condition (1). Stable cross-sectional proportions alone do
+not establish the continuation identity. Constant acquisition intensity
+across full histories suffices for condition (3). More generally, under
+the other conditions and equal state-average hazards, zero covariance
+is necessary and sufficient for pointwise cancellation. For one fixed
+recency function, consistency only requires the \(\varphi\)-weighted
+integral of the covariance to vanish. Proof in §S7.
+
+\textbf{Corollary 2a (Markov specialization).}
+\emph{In the time-homogeneous CTMC model with \(Q_0=Q_1\), condition (1)
+holds if the susceptible state law at the start of each reference
+continuation is \(\boldsymbol\pi\) and
+\(\boldsymbol\pi^{\!\top}Q_1=\mathbf{0}^{\!\top}\). Equal state-average
+acquisition hazards then imply condition (3), since the conditional
+continuation laws before and after acquisition depend only on the current state. With conditions
+(2) and (5), the conclusion of Corollary 2 follows.}
+
+Proof in §S7. This is the specialization evaluated in §§2.4--2.5 and §4.
+
+Conditions (1) and (2) address different parts of the weight. For example,
+under CTMC equilibrium and the acquisition and movement conditions,
+a susceptible pool with stable composition and constant growth rate
+\(\rho\) has \(s_t\equiv1\) and \(g_E(u;t)=e^{-\rho u}\), the case isolated
+as M4a in §2.6. Under all five conditions, losses from and returns to
+observability balance in the incident cohort.
+
+\textbf{Remark 4a (assay independence).}
+When \(w_t(u)=1\) almost everywhere, Corollary 2 holds for every
+measurable duration-specific recency response satisfying E.2, with
+finite support, zero FRR and positive calibration. These restrictions
+concern the assay response. Uniformity of the infection-time density
+on the recency window follows from the cancellation conditions.
+
+This independence narrows what has to be defended. A claim that rests on a particular calibration inherits every dispute about that calibration, and the recency literature has two distinct lineages whose values differ by roughly forty per cent (§3.1). Corollary 2 is insulated from that disagreement by construction: \(\varphi\) enters Theorem 2 only through \(\Omega_w/\Omega_{T^*}\), which is unity when \(w_t\equiv1\) regardless of the shape of \(\varphi\). Where \(\varphi\) does matter is in the magnitude of departures once a condition fails, and in the composed bias of §2.7. Remark 5 shows that the no-dynamics boundary is \(\varphi\)-free under a Poisson testing process.
+
+\textbf{Corollary 3 (unobserved heterogeneity in movement propensity).}
+\emph{Suppose each stratum \(z\) satisfies Corollary 2 with its own
+susceptible state distribution \(\boldsymbol\pi_z\), movement law and
+observable incidence \(\lambda_z\). Let \(w_z\) be its share of the living
+susceptible population at survey. Assume a common inclusion probability
+across strata and HIV statuses among observable individuals, and a common
+recency window and calibration (\(\Omega_{T^*}\) and zero false recency
+past the window). If the pooled observable susceptible denominator is
+positive, then}
+
+\[
+\hat\lambda \;\xrightarrow{\;p\;}\; \frac{\sum_z w_z\pi_{E,z}\lambda_z}{\sum_z w_z\pi_{E,z}},
+\]
+
+\emph{the observable-susceptible-weighted mean incidence, which is the estimand. Cancellation is preserved under mixing of strata satisfying these conditions.
+The pooled population may have unequal state-average hazards and nonzero
+acquisition--continuation covariance. The within-stratum balance identities
+sum to the pooled flow balance without requiring pooled condition (3).}
+
+Proof in §S7.
+
+Corollary 3 matters because carceral contact and residential instability are strongly recurrent: a minority of the population accounts for most time spent unobservable. Concentration of movement in a high-propensity subgroup is compatible with cancellation under these conditions, even when the marginal movement process of the mixture is history-dependent.
+
+\textbf{Corollary 4 (absorbing loss only).} If the sole movement transition is \(E\to X\) at rate \(\mu\) and no infections acquired before entry contribute to the recent count, and \(n_{0E}\) grows at constant rate \(\rho\), then \(w_t(u)=e^{-(\mu+\rho)u}\) and
+
+\[
+\frac{\hat\lambda}{\lambda_E}\to\frac{\int_0^{T^*}\varphi(u)e^{-(\mu+\rho)u}du}{\Omega_{T^*}}<1
+\quad\text{for }\mu+\rho>0 .
+\]
+
+The historical susceptible count and survival after acquisition enter as
+separate factors \cite{kassanjee2012}. Changes in catchment membership can
+also break the link between incidence in the population at acquisition
+and in the population eligible at survey \cite{gao2022}. Two cases
+illustrate the role of replacement:
+
+\begin{itemize}
+\item \textbf{Closed cohort with common mortality.} If the observable
+susceptible count declines only through mortality at the same rate \(\mu\)
+as among those infected, then \(g_E(u;t)=e^{\mu u}\), which offsets
+\(e^{-\mu u}\). If acquisition also depletes the susceptible pool at
+constant rate \(\lambda_E\), then \(\rho=-(\mu+\lambda_E)\) and the
+weight is \(e^{\lambda_E u}\). The common mortality factor still cancels.
+\item \textbf{Stationary pool with susceptible-only entry.} HIV-negative
+entrants balance losses to mortality and acquisition, so
+\(n_{0E}(t)\) is constant. No entrant contributes an infection acquired
+before entry. Then \(\rho=0\) and \(w_t(u)=e^{-\mu u}\). This is the
+replacement scenario used in §4.4.
+\end{itemize}
+
+\textbf{Corollary 5 (transient and absorbing transitions jointly).} With both \(E\leftrightarrow O_j\) and \(E,O_j\to X\) present, \(s_t(u)\) contains a fast component associated with redistribution among living states and a slower component associated with irreversible loss to \(X\). The two are separated by the spectrum of \(Q_1\). States whose mean sojourn is short relative to \(T^*\) approach their within-living-state equilibrium rapidly and contribute approximately a level shift over most of the recency window, whereas states whose mean sojourn is comparable with \(T^*\) retain substantial memory of the initial state and behave as quasi-absorbing over the window. Sojourn length therefore matters independently of occupancy: two states with identical stationary occupancy but \(\beta_jT^*\gg1\) versus \(\beta_jT^*\sim1\) contribute differently to \(w_t\).
+
+\subsection{2.6 Departures from consistency}
+
+Within the eligibility-transition model, four distinct mechanisms break the conditions of Corollary 2. Consistency can also fail through assumptions outside that model: E.2 (path-dependent assay response), Gao \& Bannick's epidemic assumptions, local constancy of \(\lambda_E\), FRR behavior under the selection processes of §2.7, or misspecification of the state space itself. E.2 in particular is consequential. If time spent in a custodial or institutional state alters antiretroviral therapy (ART) exposure, viral suppression, or the biomarker process, then \(\varphi(u\mid\text{path})\ne\varphi(u)\) and the estimator departs from Theorem 2 by a route the table below does not cover.
+
+
+For M1, the state \(X\) has no return flow. Under M2, if acquisition
+is suppressed in temporarily unobservable states, fewer infections
+return to observability. In the history-dependent case, M2 also includes
+selection of histories with different return probabilities, even at equal
+state-average hazards. M4 comprises demographic non-stationarity (M4a)
+and failure of susceptible movement equilibrium (M4b). The latter includes
+a mismatch of history distributions even when state proportions are
+stable. The CTMC expression in Theorem 2 retains \(\boldsymbol\pi(t-u)\)
+to accommodate composition drift.
+
+\subsection{2.7 Screening selection and prior HIV testing}
+
+The process above operates upstream of the selection mechanisms formalized by Pan, Bannick \& Gao (\emph{Am J Epidemiol} 2026), whose framework begins with individuals present in the source population at \(t\) and asks whether they attend screening (\(Q\)) and satisfy a testing-based criterion (\(C=\mathbb{1}\{S>c\}\), \(S\) being time since most recent HIV test). The attendance indicator \(Q\) is distinct from the CTMC generators
+\(Q_0\) and \(Q_1\). The stages compose:
+
+{\small
+\[
+\underbrace{\text{population at }t-u \;\xrightarrow{\;P_1(u)\;}\; \text{observable source at }t}_{\text{historical weight } w_t(u);\ \text{this paper}}
+\;\xrightarrow{\;Q\;}\;\text{screened}\;\xrightarrow{\;C\;}\;\text{cross-sectional survey}.
+\]
+}
+
+Note that \(w_t(u)\) is a weight, not a transition probability: it incorporates \(\eta_k\) and demographic scaling and may exceed one.
+
+For the following factorization, the scheduled tests form the same
+Poisson process conditional on infection duration and movement history
+among those observable at survey, and the same schedule applies to
+observable susceptibles. Attendance given awareness has
+probability \(q_1\) for aware individuals and \(q_0\) for others, without
+additional dependence on movement or test timing. Conditional on duration,
+the recency result is independent of selection among observable cases.
+Under these assumptions, S7 derives
+
+\[
+\mathrm{LEL} = \log\!\big[\Omega_w - (1-r\,e^{\theta c})K_w\big] - \log\Omega_{T^*},
+\]
+
+\[
+\Omega_w=\int_0^{T^*}\!\varphi(u)w_t(u)\,du,
+\qquad
+K_w=\int_c^{T^*}\!\varphi(u)w_t(u)\big[1-e^{\theta(c-u)}\big]du,
+\]
+
+with \(r=q_1/q_0\) their selective attendance ratio and \(\theta\) the background testing rate. Setting \(w_t\equiv1\) recovers their expression in this special case.
+Testing during custody can make exclusion depend on the movement path.
+In that case the positive selection probability must be integrated jointly
+with observability; the factorized expression and its boundary need not apply.
+
+\textbf{Remark 5 (the zero-bias boundary).} With \(w_t\equiv1\), \(\mathrm{LEL}=0\) requires \(1-re^{\theta c}=0\), giving \(r^\star=e^{-\theta c}\), a threshold independent of \(\varphi\). Under a Poisson testing process this is exact and follows from memorylessness; the recency function governs the magnitude of bias away from the boundary, not its location. Eligibility dynamics move the boundary to
+
+\[
+r^\star_w = e^{-\theta c}\Big[1+\big(\Omega_{T^*}-\Omega_w\big)/K_w\Big],
+\]
+
+Whenever \(\Omega_w<\Omega_{T^*}\) and \(K_w>0\), the boundary shifts upward, widening the region of \(r\) over which incidence is underestimated. Having \(w_t(u)<1\) throughout the recency window is sufficient but not necessary. This distinction matters because \(\eta_k>1\) is admitted, so \(w_t\) may exceed one on part of the window while \(\Omega_w\) remains below \(\Omega_{T^*}\). Eligibility dynamics therefore interact with screening-stage selection and do not merely add to it.
+
+\textbf{Remark 6 (relation to covariate transport).} Wang, Duerr \& Gao (\emph{Stat Med} 2025) \cite{wang2025} address a distinct mismatch, differing distributions of baseline covariates \(X\) between sampled and target populations, corrected by reweighting. When the movement-relevant covariate distribution is the same in the cross-sectional and target populations, reweighting leaves the within-stratum duration component of \(w_t\) unchanged. When those distributions differ, Wang-style weighting removes the compositional component while leaving the residual transition-duration component. The mechanisms are composable, not competing.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{3. Numerical Study}
+
+\subsection{3.1 Model parameterization}
+
+§2 states when transient eligibility loss cancels and which asymmetries break the cancellation. Deciding whether those asymmetries are large enough to matter in a deployment requires values. This section supplies them, and labels each as \textbf{sourced} from published data, \textbf{derived} from sourced quantities, \textbf{assumed}, or \textbf{unidentified}. Extended provenance for every input is in §S6.
+
+The empirical component is a parameterized sensitivity analysis, not a model fitted to individual-level HIV acquisition data. No parameter is estimated from the trial data the method would be applied to, and none is tuned to produce a conclusion. Where a quantity cannot be identified from available evidence it is carried as a free axis and reported across its plausible range.
+
+The illustrative setting is cross-sectional incidence estimation among people who inject drugs (PWID) in United States catchments, using custody as a parameterized source of temporary unobservability. That choice is driven by data availability: carceral occupancy and sojourn are published at national, state and county level, whereas displacement and prolonged hospitalization are not. This parameterization does not establish that custody is the only or dominant source of unobservability in any specific catchment.
+
+\textbf{Recency function.} We consider two families of recency calibration. For the primary numerical scenarios we adopt the gamma form of Pan et al. \cite{pan2026}, with window parameter 163 d and shadow 260 d; integrated over \(T^*=2\) y this gives \(\Omega_{T^*}=151\) d. The window parameter and \(\Omega_{T^*}\) are distinct quantities and easily conflated, so we report both wherever the basis is named. Independently we re-estimated \(\varphi\) from the CEPHIA public-use dataset \cite{cephia}, obtaining MDRI 182.4 d (95\% CI 161--213, 194 participants) for subtype C with ODn \(\le1.5\) and viral load \(>75\) copies/mL. The fitting procedure, every algorithm fitted, and the resulting curve against the parametric bases are reported in §S4.
+
+Pan's 163 d traces to Kassanjee et al.~(2016) \cite{kassanjee2016}, in which the CEPHIA consortium optimized viral-load criteria and thresholds across more than 2,000 candidate algorithms, so our re-estimate is a replication within that lineage and not independent support for it. Duong et al. \cite{duong2015} sit in a separate calibration family, having recalibrated the LAg-Avidity assay against more than 250 seroconversion panels assembled independently of CEPHIA; they report MDRI of 130 d (95\% CI 118--142) at ODn \(\le1.5\) with proportion false-recent 1.6\%, and 152 d for subtype C. The calibration panels and classification criteria differ. Duong classifies on the assay alone, whereas our CEPHIA re-estimate additionally requires detectable viral load. At a fixed duration in the same panel, adding this requirement can only reduce or preserve the proportion classified as recent. The difference between the reported MDRIs therefore cannot be attributed to the viral-load criterion alone. Pooling their MDRIs would conflate differences in the definitions of recent infection with uncertainty in the calibration of a single algorithm.
+
+
+§4 evaluates the cancellation across six bases spanning \(\Omega_{T^*}\) from 94 d to 251 d, a range that encompasses both families and extends beyond them. By Remark 4a the principal result is independent of that choice, so the span establishes a robustness envelope for the empirical evaluation and validates no particular MDRI. Setting \(\beta_{T^*}=0\) is a simplification and not a claim about the assay: Duong's proportion false-recent of 1.6\% and the 1.5\% assumed in the PURPOSE 2 power calculation \cite{purpose2sap} illustrate the scale of the parameter Theorem 1 sets to zero, and a non-zero false-recency rate enters the adjusted estimator by the route Gao \& Bannick already specify. Gao \& Bannick's Assumption B.1, a constant false-recency rate beyond \(T^*\), does not hold in the CEPHIA data, and the direction of the violation depends on who is counted (§S5). §4.6 evaluates the cancellation across recency functions of materially different shape for that reason.
+
+\textbf{Background testing rate.} \(\theta\) enters only through the screening-stage composition of §2.7. NHBS 2018 \cite{nhbs2021} reports that 57\% of PWID across 23 metropolitan statistical areas tested for HIV in the preceding 12 months, giving \(\theta=-\ln(0.43)=0.844\ \mathrm{y}^{-1}\) under a Poisson inter-test process. Poisson is the conservative choice as well as the one Pan's main analysis uses: a uniform inter-test distribution calibrated to the same observation yields a systematically more favorable zero-bias boundary (§S6), and §4.6 reports what changes under it.
+
+Absorbing loss. Feder et al. report all-cause mortality in ALIVE, a
+Baltimore cohort of adults with a history of injecting drugs
+\cite{feder2022}. In their primary analysis, 67.7\% of pre-pandemic
+person-time came from adults aged 50 or older (Table 1). In the
+secondary cohort with a study visit since January 2014, recent injection
+reported for the preceding six months accounted for 34.2\% and 34.8\%
+of person-time before and during the pandemic. HIV-antibody-positive
+participants contributed 28.4\% and 27.0\%, respectively. Primary-cohort
+mortality was 37.2 per 1,000 person-years in January 2015--February 2020
+and 39.6 in March--December 2020. The rate of 44.1 per 1,000 person-years was pre-pandemic
+mortality in the secondary cohort during person-time classified as
+recent injection (Appendix Table A2). We use \(\mu_E=0.040\,\mathrm{y}^{-1}\) as
+an illustrative sensitivity parameter, informed by the range
+0.037--0.045, and evaluate rates up to 0.10. These estimates do not
+identify mortality among contemporary HIV-susceptible people who
+currently inject drugs, or mortality immediately after acquisition.
+The numerical scenarios omit permanent migration.
+
+Occupancy of unobservable states. \(q\) is the stationary share of person-time spent temporarily unobservable. Three routes were constructed from different combinations of sources, and are set out with their arithmetic in §S6: a prevalence-by-duration route from NHBS incarceration and BJS jail stay, a point-prevalence ratio using injection-drug-use prevalence among incarcerated people in North America of 13.4\% (95\% CI 10.3--16.8) \cite{degenhardt2026} against an estimated 3.70 M US PWID \cite{bradley2023}, and a BJS-rate route with the injection enrichment implied by the same source. The Degenhardt figure is not conditioned on HIV status. The latter two agree to 0.04 percentage points but are not independent, both resting on that enrichment factor. We adopt \(q\approx6\text{–}8\%\) nationally, and \(q_J=0.03\) and \(q_P=0.05\) where the two custody types are separated. One construction was rejected for double-counting an age effect already contained in the enrichment ratio; the age correction is applied to denominators only (§S1).
+
+Return rates. \(\beta_k\) is the rate of return from unobservable state \(k\) to \(E\), the reciprocal of mean sojourn. Jail and prison are distinct states, jail holding mostly pretrial and short-sentence detainees and prison holding sentenced prisoners, and they cannot share a return rate. A mean 32 d in jail \cite{bjs_jail2023} gives \(\beta_J=11.4\ \mathrm{y}^{-1}\); a mean 2.7 y served in state prison \cite{kaeble2021} gives \(\beta_P=0.37\ \mathrm{y}^{-1}\). The two sojourns differ by a factor of approximately 31, and the difference is structural rather than incidental: 32 d is short relative to \(T^*=2\) y and reaches within-living-state equilibrium quickly, whereas 2.7 y is comparable with \(T^*\) and behaves as quasi-absorbing over the recency window. Applying a jail-length return rate to combined occupancy conflates them, and is an error we made in earlier work on this problem. The prison sojourn is also more right-skewed than a single exponential represents, which does not affect Corollaries 2 and 3 but makes the single-exponential prison state an approximation where sojourn length enters a magnitude (Corollary 5); §S6 gives the comparison. Entry rates follow from occupancy and sojourn as \(\alpha_k=\beta_kq_k/q_E\), so a long sojourn at fixed occupancy implies a small entry rate.
+
+In-custody mortality. \(\mu'\) is mortality in unobservable states, reported by BJS as 0.0017 to 0.0033 y\(^{-1}\) across local jails and state and federal prisons for 2019 \cite{bjs_mortality}, an order of magnitude below community PWID mortality; these are reported rates and should not be read as a protective effect of incarceration. The parameter has almost no leverage. Sweeping it from 0.002 to 0.100, a fiftyfold change, moves the composed zero-bias boundary by 0.007, because at 4--8\% of person-time the death rate in that state carries little weight. This is a negative result that reduces the sourcing burden instead of shifting the answer: removal during custody is the transient mechanism, not mortality.
+
+Demographic stability of the catchment. Condition (2) of Corollary 2 requires a demographically stationary observable susceptible pool, \(g_E\equiv1\). Median PWID prevalence across US MSAs fell from 104.4 to 91.5 per 10,000 aged 15--64 between 1992 and 2007, with 2002--2007 described as relatively stable \cite{tempalski2013}, and we set \(\rho\approx0\) over a two-year recency window on that basis. The series is historical and does not establish stationarity for a contemporary catchment, so contemporary population change must be assessed separately before this baseline is applied to a specific study population; a catchment with material growth or decline violates condition (2), and §4.1 shows the condition is not optional.
+
+Relative acquisition hazard. The ratio of HIV acquisition hazards between temporarily unobservable and observable states, \(\eta_k=\lambda_k/\lambda_E\), is the principal unidentified parameter in this analysis. Estimation requires HIV acquisition and at-risk person-time to be compared across custody and community residence within a defined longitudinal population; aggregate HIV surveillance cannot identify this contrast.
+
+Gough et~al.\ (2010) reported pooled HIV incidence of 0.08 per 100 person-years among continuously incarcerated individuals, compared with 1.14 among treatment-recruited PWID and 2.78 among street-recruited PWID. These correspond to crude cross-study ratios of approximately 0.03--0.07. Separately, a Georgia prison investigation documented 88 known seroconversions during incarceration, with genetic evidence supporting within-prison transmission (Centers for Disease Control and Prevention 2006). Together, these findings establish the plausibility of nonzero custodial acquisition but do not identify contemporary state-specific hazard ratios. The populations were not matched longitudinally, continuous incarceration is not equivalent to PWID incarceration histories, and prison observations cannot be generalized to short jail episodes.
+
+We therefore vary \(\eta_k\) over a prespecified sensitivity range, using the historical ratios only as a contextual overlay. Jail and prison acquisition hazards remain distinct in the model.
+
+Parameter summary. Table~\ref{tab:parameter_summary} summarizes the numerical inputs, distinguishing published estimates, derived quantities, modeling assumptions, and unidentified parameters. These inputs support evaluation of the mechanisms defined in \S~2.6 and identification of sensitivity boundaries; they do not constitute estimates of bias in any named trial. Detailed source provenance and derivations are provided in Supplement \S~S6, with county-level inputs documented in \S\S~S1--S2.
+
+
+\textbf{County-level source provenance.} The site-level sensitivity analysis in Supplement \S S1--S2 anchors 2019 jail and prison populations to the Vera Institute of Justice \emph{Incarceration Trends} data \cite{vera}; the participating site locations are drawn from the PURPOSE 4 registry \cite{purpose4}. County-specific age-denominator adjustments use the 2019 US Census Population Estimates \cite{censuspep2019}. These inputs support the illustrative geographic sensitivity analysis, not observed site-specific HIV acquisition estimates.
+
+\subsection{3.2 Simulation design}
+
+All quantities in §4 are evaluated on the Pan gamma basis of §3.1 unless stated otherwise, with \(\theta=0.844\,\mathrm{y}^{-1}\) and the testing-based exclusion cutoff \(c=0.25\) y, the three-month screening criterion in the PURPOSE 2 analysis plan \cite{purpose2sap}. Carceral occupancies and sojourns, where used, are \(q_J=0.03\) with mean stay 32 d and \(q_P=0.05\) with mean time served 2.7 y.
+
+The CTMC expressions in §2 are evaluated in closed form where one exists and by matrix exponential otherwise, on a 4001-point quadrature grid. They are then checked against an individual-level generative simulator built to the population construction of Pan et al.: constant prevalence and incidence giving a flat infection-duration density on \([0,U_{\max}]\) with \(U_{\max}=p/\lambda(1-p)=3.62\) y, equilibrium renewal testing histories, and the stop-when-positive rule. The simulator admits acquisition in every living state, drawing the state at infection with probability proportional to \(\pi_k\eta_k\). It imports no analytic expression, so the comparison in §4.3 is between two independent routes and not a restatement of one.
+
+Two design points are load-bearing. Each cell uses a disjoint block of random seeds: \(\eta\) and \(r\) enter the estimator as deterministic weights, so a single shared population would suffice arithmetically, but it makes residuals perfectly correlated and reduces an agreement test to a sign test on one realization. And the agreement statistic is referred to \(t_{N-1}\) and not to a normal, because the replicate standard error is itself estimated; at small replicate counts the two differ substantially.
+
+Sensitivity is reported by sweeping each unidentified or contested input over a stated range instead of asserting a value: \(\mu_E\) to 0.10 y\(^{-1}\), \(\mu'\) over a fiftyfold range, \(\eta\) over \([0,1.8]\) with the jail and prison hazards separated, occupancy to \(q_J=0.15\), and the recency function over six bases spanning \(\Omega_{T^*}\) from 94 d to 251 d.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{4. Results}
+
+Evaluation settings and the simulator construction are given in §3.2. Results are reported in the order the argument requires, and the order matters because the levels differ in what they establish. §4.1 checks that the framework is recovered where it should be. §4.2 illustrates exact cancellation in the CTMC specialization. §4.3 compares the CTMC predictions with an independent implementation. §4.4 and §4.5 quantify the two mechanisms that break it: §4.4 evaluates the closed form for absorbing loss under susceptible-only replacement, and §4.5 treats state-dependent acquisition, which is unidentified and is therefore swept, not asserted. §4.6 tests what the conclusions depend on. Nothing after §4.3 is needed to establish the result; what follows says how large the departures are when the conditions fail.
+
+\subsection{4.1 Recovery of existing estimator results}
+
+Setting \(w_t\equiv1\) recovers Pan et al.'s limiting log incidence ratio
+under the screening assumptions in §2.7. Table~\ref{tab:pan_recovery}
+reproduces nine signed incidence-bias cells from Table 1 of their
+preprint \cite{pan2024preprint}. The comparison transforms the log ratio
+to the signed incidence difference \(\lambda_E(\exp(\mathrm{LEL})-1)\),
+using \(\lambda_E=0.032\,\mathrm{y}^{-1}\) and the 101-day window/194-day
+shadow gamma basis introduced by Gao and Bannick \cite{gao2022}.
+The December 2024 preprint supplies the reference cells; the published
+article \cite{pan2026} and the CEPHIA-derived curve serve separate
+roles. The maximum absolute difference is
+\(0.0303\times10^{-3}\,\mathrm{y}^{-1}\), at \(c=0\) and \(\theta=2\).
+
+
+
+The same limit reproduces Gao \& Bannick's Theorem 2 when \(\mathcal{L}=\{E\}\) and no transitions are present, provided the observable susceptible pool is demographically stationary. That proviso matters: with a single living state and no transitions but a pool growing at rate \(\rho\), \(w_t(u)=e^{-\rho u}\not\equiv1\) and the estimator is biased. Corollary 1 therefore requires condition (2) of Corollary 2 explicitly.
+
+\subsection{4.2 Exact cancellation under transient movement}
+
+Under the five conditions of Corollary 2, \(\hat\lambda/\lambda_E=1\) to machine precision. Figure 1 shows the historical observability weight under each mechanism separately, and Figure 2 the resulting ratio across occupancy and sojourn. On a 4001-point quadrature grid the deviation is \(0.0\); on the coarser 1201-point grid used during development it is \(2.2\times10^{-16}\). The result held across nine combinations of stationary occupancy and mean sojourn, spanning \(q\in\{0.01,0.03,0.15\}\) and sojourns from 32 d to 2.7 y, and across three recency functions of materially different shape. Cancellation is a property of the flow balance, not of the assay: Corollary 2 gives \(\hat\lambda/\lambda_E=1\) for any admissible \(\varphi\), and the numerical evaluation confirms rather than establishes it.
+
+
+
+
+
+Two plausible objections do not hold.
+
+\textbf{Occupancy does not bound the effect.} Raising unobservable occupancy to \(q_J=0.15\) leaves the cancellation exact. Asymmetry breaks the cancellation; volume does not.
+
+\textbf{Concentration of movement does not break it.} Under Corollary 3, cancellation holds within each stationary stratum and therefore under mixing with common sampling and calibration. Evaluated over four stratifications of increasing skew (homogeneous; 20\% of the population at three times mean occupancy; 10\% at six times; and a three-stratum mixture at eight, two and residual times mean), the cancellation is \(1.000000000\) in every case (Table~\ref{tab:frailty_mixtures}). A high-propensity minority does account for most unobservable person-time, and the estimator is unaffected. The marginal movement process of such a mixture need not be Markov.
+
+
+
+In the CTMC example, a pool with movement equilibrium and a growing susceptible count satisfies condition (1) while failing condition (2). This is mechanism M4a.
+
+\subsection{4.3 Monte Carlo verification}
+
+The analytic limit was checked against the independently written generative simulator of §3.2, which imports no analytic expression, so the comparison is between two independent routes.
+
+Across seven population scenarios (the cancellation case, absorbing loss at \(\mu_E=0.04\) and \(0.10\,\mathrm{y}^{-1}\), acquisition at \(\eta\in\{0,0.3,1.8\}\), and the \(q_J=0.15\) stress test), the simulated ratio agrees with Theorem 2 within \(|t|\le1.22\) on 23 degrees of freedom, over 24 independent replicates of \(1.5\times10^{7}\) individuals per cell (Figure 3). Across twelve screening configurations the composed limiting estimation error agrees within \(|t|\le2.20\).
+
+
+
+The worked census example in §S9 separately tests the nonzero-covariance
+formula in a history-dependent post-release scenario and measures
+finite-sample variability. It uses an observed CEPHIA assay calibration
+alongside the parametric basis. It does not estimate incidence in the
+CEPHIA panel or analyze individual-level trial outcomes.
+
+\subsection{4.4 Absorbing loss}
+
+We evaluate mortality under the stationary-pool scenario in Corollary 4.
+Susceptible-only replacement keeps \(g_E(u;t)=1\), so the ratio is the
+Laplace transform of the recency function normalized by \(\Omega_{T^*}\).
+At the illustrative ALIVE-based rate \(\mu_E=0.040\,\mathrm{y}^{-1}\),
+the weight is \(w_t(u)=e^{-\mu u}\) and
+
+\[
+\hat\lambda/\lambda_E \to \Omega_\mu/\Omega_{T^*} = 0.9786 ,
+\]
+
+an attenuation of 2.1\% (Table~\ref{tab:absorbing_loss}). At \(\mu_E=0.10\,\mathrm{y}^{-1}\) the ratio is 0.9479.
+
+
+
+Absorbing loss also displaces the composed zero-bias boundary of §2.7. Without dynamics that boundary is \(r^\star=e^{-\theta c}=0.8098\); mortality raises it monotonically, to 0.8967 at \(\mu_E=0.040\). The boundary reaches unity, the point at which the two selection mechanisms no longer cancel at equal attendance, at \(\mu_{\mathrm{crit}}=0.0852\,\mathrm{y}^{-1}\), approximately 2.1 times the sourced rate. These thresholds are conditional on susceptible-only replacement and the screening model of §2.7.
+
+\subsection{4.5 State-dependent acquisition}
+
+State-dependent acquisition is the mechanism by which temporarily unobservable states re-enter as a bias source despite Corollary 2, and it is the parameter to which the composed boundary is most sensitive. Because \(\eta\) is not identifiable from available data (§3.1), it is swept over its plausible range instead of fixed. Holding occupancy and sojourn at the values above and varying a common relative hazard \(\eta\) in the unobservable states, the boundary falls monotonically from \(r^\star=1.047\) at \(\eta=0\) through 1.008 at \(\eta=0.25\) to 0.894 at \(\eta=1\) (Table S3a). Figure S1 separates the jail and prison hazards, showing the \(r^\star=1\) contour over the \((\eta_J,\eta_P)\) surface; the two cannot be collapsed because their sojourns differ by a factor of thirty. The break-even value lies between 0.25 and 0.50.
+
+Under the fixed transition, mortality, and sampling assumptions evaluated here, the direction of the acquisition-related departure is governed by \(\eta\), whereas occupancy scales its magnitude. Under the census limit with mortality, \(\hat\lambda/\lambda_E=0.944\) at \(\eta=0\), \(0.955\) at \(\eta=0.3\), and \(1.007\) at \(\eta=1.8\): acquisition suppressed relative to the observable state attenuates the estimate, acquisition elevated inflates it. Reporting occupancy alone therefore cannot establish that an estimate is biased, or in which direction.
+
+\(\eta\) is the load-bearing unmeasured parameter of this analysis. Its status as unidentified, and what identification would require, are set out in §3.1. The historical comparison used to motivate the sensitivity overlay is Gough et al.~(2010), reporting HIV incidence of 0.08 per 100 person-years during continuous incarceration against 1.14--2.78 per 100 person-years in comparable community populations, implying \(0<\eta\ll1\) for continuous custody. That estimate is dated, is specific to continuous incarceration rather than to short jail stays, and no contemporary estimate specific to people who inject drugs exists. We therefore present \(\eta\) as a sensitivity axis with any literature range overlaid and not fitted, and make no claim about its value in any real population.
+
+\subsection{4.6 Sensitivity to recency and testing-process assumptions}
+
+Substituting \(w_t\) into the framework of Pan et al.~moves the zero-bias boundary from \(r^\star=e^{-\theta c}\) to
+
+\[
+r^\star_w = e^{-\theta c}\Big[1+(\Omega_{T^*}-\Omega_w)/K_w\Big] ,
+\]
+
+and setting \(w_t\equiv1\) recovers their expression exactly (§4.1). The composed boundary is therefore an eligibility-dynamics correction to a quantity they derived, not a replacement for it.
+
+Under a Poisson inter-test process the no-dynamics boundary is exactly free of the recency function. Evaluated over six gamma bases spanning \(\Omega_{T^*}\) from 94 d to 251 d, a range encompassing both the Duong-type algorithms without a viral-load criterion and the CEPHIA-derived algorithms with one (§3.1), \(r^\star\) is \(0.8098\) on every basis, with spread \(0.0\) (Table S4). The invariance is provable and follows from memorylessness and not from any property of the estimator.
+
+That exactness does not extend to other testing processes, and the distinction matters because a \emph{rectangular recency window} is a property of the assay while a \emph{uniform inter-test distribution} is a property of testing behavior. Under the uniform variant of Pan et al., invariance survives only approximately: relative spread across the same six bases is 0.37\% for gaps \(\mathrm{Unif}[0,3]\) and 0.18\% for \(\mathrm{Unif}[0,4]\). Two generalizations fail outright. The identity \(r^\star=\Pr(S>c)\) is specific to the Poisson case: under \(\mathrm{Unif}[0,3]\), \(P_0=0.8403\) while \(r^\star\approx0.902\). And matching the mean gap does not recover the boundary: the mean-matched Poisson rate \(\theta=2/b\) gives \(r^\star=0.847\) against the uniform process's 0.902.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{5. Discussion}
+
+\subsection{5.1 Principal findings}
+
+Temporary loss of eligibility does not, by itself, bias cross-sectional HIV incidence estimation. Under the five conditions of Corollary 2, the infections withheld from the recent count are offset exactly by the infections returned to it. The offset is an identity, not an approximation, and it holds independently of the recency function, of the occupancy of unobservable states, and, under Corollary 3, of the distribution of movement propensity across strata.
+
+This reverses the natural intuition, which is that people disappearing from an observable population must distort an estimator defined on it. The symmetry of the flow governs the bias, not its volume. Within the eligibility model, bias can arise through the departures in §2.6. Absorbing and temporary loss have different consequences; state-specific acquisition and selection on movement history can both affect the sign of the bias.
+
+The practical consequence is a change in the question to ask of a study population. ``How much of the population is temporarily unobservable?'' is close to uninformative, since the cancellation holds at 15\% occupancy as it does at 1\%. The informative questions are whether acquisition favors states or histories with different prospects of observability within relevant strata, whether susceptible movement and counts are in equilibrium, and how much irreversible loss occurs over the recency window. A crude custody-to-community acquisition contrast can reflect between-stratum differences even when each stratum satisfies the flow balance.
+
+\subsection{5.2 Relation to existing methods}
+
+Kassanjee et al. already accounted for changes in the historical
+susceptible population and imperfect post-infection survival in
+recency-based incidence estimation \cite{kassanjee2012}. These are
+antecedents of M4a and M1. The contribution here is to represent
+temporary departure and return explicitly, derive exact flow
+cancellation and the history-level acquisition--observability covariance
+for non-Markov movement, and specify when these mechanisms compose
+with screening and prior-testing selection. We retain Gao and Bannick's
+indicator and recency calibration \cite{gao2022}. Corollary 1 explains
+how their sufficient conditions relate to the single-state recovery.
+
+Our framework nests that of Pan and colleagues. Theirs is recovered when \(w_t\equiv1\). Corollary 2 obtains this through susceptible reference-continuation equilibrium, acquisition balance, and the other stated conditions. In the CTMC specialization these give \(s_t\equiv1\) and demographic stationarity gives \(g_E\equiv1\). Under stationary susceptible-only replacement, post-acquisition
+mortality attenuates the historical weight. In a closed cohort, common
+mortality cancels from that weight and depletion of susceptibles by
+acquisition can yield inflation. The composed threshold therefore depends
+on the entry scenario as well as screening. The two frameworks also differ in what they can be asked. Theirs begins with individuals present in the source population at \(t\) and characterizes whether those individuals attend and whether prior testing excludes them; individuals absent from that population for part of the recency window do not enter its sample space at all. That is a property of where the framework starts, not an oversight, and it is why the population process has to be modeled upstream instead of being absorbed into the selection stage. Our contribution is to supply that stage and to identify when it contributes nothing, which is the case in which their expression is not merely nested but complete.
+
+Covariate transport by reweighting addresses a different failure, and the two are complementary. Reweighting corrects the composition of the sampled population with respect to measured covariates. It cannot correct a within-stratum duration effect, which is below unity in every stratum, so no weighted average of such factors escapes it. In the counterfactual-placebo setting the target population is the trial population, drawn from the same screened pool, so the covariate distributions coincide and reweighting removes none of this bias, as §S3 shows. The two problems are orthogonal, and the composed expression carries both mechanisms simultaneously.
+
+Prior-test-informed estimation likewise addresses an adjacent problem: it uses previous test results to address recency classification rather than selection into the sample. Its assumptions concerning attendance and infection time are separately challenged by testing that stops after an HIV-positive result. The awareness-driven non-entry considered for future work is distinct from loss of observability after acquisition.
+
+Holding these frameworks apart yields a methodological rule. It is tempting to merge custody, mortality, attendance, known-HIV avoidance and recent-testing exclusion into a single structural hazard. Resisting that, and keeping the staged notation of population availability, then attendance, then testing-based eligibility, caught two double-counting errors during this work: adding a prevalence to a rate, and age-standardizing an exposure before applying an enrichment ratio that already contained the age effect. We state stage separation as an explicit modeling rule, not a stylistic preference.
+
+The PURPOSE 2 trial \cite{kelley2025} illustrates the distinction between prior-testing selection and temporary loss of eligibility. Its statistical analysis plan states that a three-month exclusion still permits testing in the preceding three to twelve months. Recent diagnoses remove potential participants from the screened population. The plan therefore anticipates downward bias in background incidence at both the one-year and two-year recency cutoffs (analysis plan §6.4.1.1, p.~74) \cite{purpose2sap}. Section 2.7 combines this screening mechanism with the eligibility history preceding survey attendance under the stated factorization assumptions.
+
+\subsection{5.3 Implications for study design and reporting}
+
+Three consequences follow, and they differ from what would follow from treating all eligibility loss as biasing.
+
+\textbf{Transient unobservability requires no correction} under the conditions of Corollary 2. Corollaries 2 and 3 make this a theorem, not an approximation, and it holds under heterogeneous movement propensity when the stratum and pooling conditions of Corollary 3 hold. Establishing that those conditions hold may still require the movement process to be examined; what the theorem removes is the need to correct for it, not the need to check it.
+
+\textbf{Absorbing loss should be modeled together with susceptible
+population dynamics.} Under the stationary susceptible-only replacement
+scenario, the mortality threshold for a zero-bias boundary of one depends
+on the testing rate and exclusion cutoff. A closed cohort and an open
+catchment admitting previously infected people require different
+denominator and entry accounting.
+
+\textbf{State-dependent acquisition is the parameter to elicit.} Occupancy and sojourn determine the magnitude of its effect once \(\eta_k\ne1\), but they do not determine its direction or its existence. Because sojourn enters separately from occupancy (Corollary 5), states with comparable occupancy but different sojourn distributions, such as a 32-day jail episode and a 2.7-year prison term, must be parameterized separately and not pooled. Where \(\eta_k\) cannot be estimated, the appropriate reporting form is a sensitivity surface with any literature-informed range overlaid, not fitted.
+
+With susceptible-only replacement, the ALIVE-based mortality input of
+\(0.040\,\mathrm{y}^{-1}\) gives 2.1\% attenuation, and moving the composed
+zero-bias boundary above unity requires roughly twice that rate. These
+results depend on the entry scenario. Earlier work on this problem assumed zero acquisition in unobservable states. Allowing infections acquired there to contribute after return changes the flow balance. The main contribution is therefore the identification of conditions under which correction is unnecessary, and of the parameters governing departures from those conditions.
+
+\textbf{Illustrative research and public-health applications.} In a prevention trial that uses a recency-assay counterfactual, investigators can first assess whether the screened population is approximately stable, whether temporary departures permit return, and whether acquisition differs across states. Where those assumptions are defensible, the model indicates that custody occupancy alone does not justify reducing the estimated background incidence. Where the assumptions are uncertain, investigators can report a sensitivity surface for relative acquisition hazards instead of applying an unsupported point correction. For correctional reentry services, linked negative HIV tests, custody and release dates, and repeated post-release testing would permit estimation of acquisition risk across clinically meaningful intervals; such estimates could inform when testing and prevention services are most urgently needed. These are applications of the framework, not claims that current surveillance identifies the necessary hazards.
+
+\subsection{5.4 Identifiability and future empirical validation}
+
+The relative acquisition hazard in temporarily unobservable states is the principal unidentified parameter. State-level HIV surveillance cannot supply it. Identification requires the within-population comparison described in §3.1, which is a narrow and separate literature.
+
+The best available evidence, a meta-analysis of 36 predominantly prospective cohorts reporting 0.08 HIV infections per 100 person-years among the continuously incarcerated against 1.14 to 2.78 in comparable community populations \cite{gough2010}, establishes that a non-zero hazard substantially below community incidence is plausible, and a documented prison outbreak \cite{mmwr2006georgia} establishes that it is not zero. It does not identify a contemporary value, it concerns continuous incarceration rather than short jail episodes, and ``continuously incarcerated'' is not synonymous with people who inject drugs. We therefore do not use this comparison as a point estimate.
+
+The site-level analysis of §S2 is accordingly a sensitivity-based break-even calculation and not an empirically fitted correction. It reports the value \(\eta\) would have to take for the two selection mechanisms to stop canceling in a given catchment, given that catchment's carceral occupancy. Across nine counties that value ranges from 0.04 to 0.55, and in two it is never reached (Table S3b). The range overlaps the interval suggested by the available incidence comparison, which makes the question empirical.
+
+That observation defines the study which would settle it. Identifying \(\eta\) requires a cohort with dated custody and release episodes, documented negative and positive HIV tests, and longitudinal ascertainment sufficient to reconstruct infection-time intervals and at-risk person-time, analyses under a likelihood that accommodates interval-censored seroconversion, recurrent incarceration, competing mortality and testing intervals that depend on exposure. Such a design could estimate acquisition during custody and in the period immediately after release, and could assess state-average acquisition and whether acquisition selects movement histories with different prospects of being observable at survey, the two parts of condition (3). It could also test condition (4), since whether HIV acquisition alters subsequent movement is separately unresolved; acquisition, diagnosis and entry into care are distinct events, and a change in engagement after diagnosis would not establish a change in movement at the unobserved moment of acquisition. Whether the necessary tests near custody and release boundaries are informative enough to identify these quantities separately is itself a question for a feasibility and identification analysis, and we make no claim that any existing linked dataset resolves it.
+
+\subsection{5.5 Limitations}
+
+\textbf{Assumptions not required.} Corollary 2 requires susceptible movement equilibrium and acquisition balance as defined above. Reversibility, detailed balance, exponential sojourns and the Markov property are unnecessary. In the CTMC sensitivity analyses, acquisition above the observable-state hazard can inflate the estimate.
+
+\textbf{Assumptions that may fail.} The parametric implementation used for closed-form and numerical evaluation is time-homogeneous and Markov, although the cancellation itself is not: Corollary 2 uses history-specific acquisition and continuation probabilities and Corollary 2a gives state-level conditions for the Markov specialization. Matrix exponentials are used to quantify departures from cancellation. E.3 compares the continuation law in incident cases with the susceptible reference law conditional on history. A shared predictor omitted from that history can break the equality even if acquisition has no causal effect on movement. Diagnosis may also change movement. Most consequentially, assay response is taken to be independent of the path through the state space: if time in custody alters ART exposure, viral suppression or the biomarker trajectory, then the recency function is path-dependent and the estimator departs from our expression by a route none of our failure modes covers. That mechanism is plausible and untested.
+
+\textbf{False recency in CEPHIA.} Among treatment-naive,
+non-elite-controller visits, the long-duration test-recent proportion
+declines toward zero. Among all visits, including treated individuals,
+it rises in the final long-duration bin. Neither pattern has a
+constant tail (§S5). Variation in short-duration recency curves does
+not establish the constant-tail condition needed for the nonzero-FRR
+adjustment in §S7.
+
+\textbf{Unsourced inputs.} The model does not quantify net migration.
+Out-migration removes residents from the observable pool, while people
+entering with HIV acquired elsewhere may contribute to the recent count.
+In Rakai, in-migrants accounted for 685 of 1,197 newly detected HIV
+infections (57\%) \cite{grabowski2020migration}. Their infection
+durations were unknown, and some may have tested positive previously,
+so the contribution to the recent count in this setting remains unknown.
+A Swedish clinical cohort used a multi-biomarker model to estimate
+whether acquisition occurred before or after immigration
+\cite{smith2026migration}. These estimates illustrate how acquisition
+timing can be studied in a migrant population. Quantifying net migration
+bias in this catchment would require arrival and
+departure rates by HIV status, infection durations at entry, and survey
+eligibility. The exclusion-cutoff convention, the reliance on a national
+jail-to-prison ratio in the absence of published state jail rates, and the
+``ever injected'' numerator in one occupancy route are described in §3.
+
+\textbf{Scope.} The empirical illustration is US catchments of people who inject drugs with custody as the dominant unobservability mechanism, chosen because that is where occupancy and sojourn are published. Displacement, prolonged hospitalization and institutional care fit the same state space but are not parameterized here, and nothing in this work establishes that custody dominates in any specific setting. Condition (2) of Corollary 2 is licensed by PWID prevalence estimates describing 2002 to 2007 \cite{tempalski2013}, a period which may not characterize a contemporary catchment; a catchment with material growth or decline over the recency window violates that condition, and §4.1 shows it is not optional.
+
+
+\section{Acknowledgments}
+
+This work used the CEPHIA public-use dataset, released by the
+Consortium for the Evaluation and Performance of HIV Incidence
+Assays, without which the recency function could not have been
+estimated from source. It also used statistical tables published
+by the Bureau of Justice Statistics
+\cite{bjs_mortality,bjs_hivprisons} and population estimates
+from the US Census Bureau \cite{censuspep2019}. None of those
+bodies had any role in the design, analysis, interpretation or
+reporting of this work, and none has reviewed or endorsed it.
+
+The computational analysis and reproducibility framework were
+developed using open-source scientific software, including
+Python, NumPy, SciPy, pandas, statsmodels, scikit-learn,
+Matplotlib, and pytest. We acknowledge the developers,
+maintainers, and contributors to these projects, whose work
+supports the numerical computation, statistical analysis,
+visualization, and automated verification undertaken here.
+The manuscript preparation workflow also used python-docx
+and the open-source LaTeX typesetting system.
+
+The methodological framework refined here is that of Gao and
+Bannick, extended by Pan, Bannick and Gao and by Wang, Duerr
+and Gao. The present authors take responsibility for their
+characterization of this prior work.
+
+\section{Funding}
+
+None. This work received no funding from any agency, institution or commercial entity.
+
+\section{Competing interests}
+
+A. C. Demidont reports prior employment at Gilead Sciences, Inc.~(January 2020 -- November 2024) and ownership of corporate stock, all of which was divested by December 2024. A. C. Demidont reports sole ownership of Nyx Dynamics, a software development and healthcare AI auditing company. Andrew G. Letizia reports no conflicts of interest.
+
+\section{Author contributions}
+
+CRediT taxonomy. A. C. Demidont: Conceptualization; Data curation; Formal analysis; Investigation; Methodology; Project administration; Software; Supervision; Validation; Visualization; Writing -- original draft; Writing -- review \& editing. Andrew G. Letizia: Formal Analysis; Writing -- review \& editing. 
+
+\section{Use of artificial intelligence}
+
+Claude Opus 5.5 (Anthropic; CLI instance) and OpenAI GPT-5.6 and
+GPT-6 were used during this work to assist with manuscript drafting
+and editing, mathematical derivation and critical examination of
+assumptions, software development, simulation, figure and table
+generation, empirical parameterization, and reproducibility testing.
+Zotero, including its AI-assisted functionality, was used for
+bibliographic and reference management.
+
+AI-assisted mathematical and computational outputs were subject to
+author review and verification. The analytical predictions were
+evaluated against an independently implemented generative simulator
+that shares no analytical implementation code with the derivation.
+Quantitative results are reproducible using the accompanying
+repository, which includes executable tests of the principal
+mathematical invariants, numerical results, and regression safeguards.
+The mathematical derivations, implementation, computational
+verification procedures, and development audit record are documented in the accompanying repository.
+
+These computational checks provide independent numerical validation
+but do not constitute an external formal proof of the mathematical
+theorems. AI-generated suggestions were not treated as independent
+scientific evidence or as substitutes for author judgment.
+
+This disclosure is provided to make the role of AI-assisted methods
+transparent and to permit independent examination of the derivations,
+implementation, and verification record. Both authors reviewed and
+approved the manuscript and remain accountable for the accuracy,
+integrity, and scientific conclusions of their respective
+contributions and the work as a whole.
+
+
+\section{Data and code availability}
+
+The code repository is \href{https://github.com/Nyx-Dynamics/nyx-eligibility-dynamics}{Nyx-Dynamics/nyx-eligibility-dynamics}.
+The exact version used for these submission documents is in the local
+review snapshot, with source hashes and verification records. The project
+code is MIT-licensed. The journal release will be identified by a
+public version when available. In the review snapshot, \texttt{make\ verify}
+runs the theorem-level and simulation tests, \texttt{make\ figures-full}
+generates the analytic and empirical outputs, \texttt{make\ croi-figure}
+reruns the full Monte Carlo comparison, and \texttt{make\ sim} builds
+the submission PDFs with the supplied figure assets. The non-Markov
+recidivism check is \texttt{tests/test\_recidivism.py}.
+
+Two classes of input are not redistributed. The \textbf{CEPHIA public-use dataset} (DOI \nolinkurl{10.5281/zenodo.4900634}) is required for the empirical recency function; tests and figures depending on it skip cleanly when it is absent, and retrieval instructions are in the repository. \textbf{Publisher articles and supplements} consulted during the work are likewise not redistributed.
+
+Statistical tables from the Bureau of Justice Statistics are redistributed within the repository, as US Government works in the public domain, so that the in-custody mortality parameters can be checked against their sources rather than against a summary.
+
+
+\clearpage
+\AtNextBibliography{\raggedright\sloppy}
+\printbibliography[title={References}]
+\clearpage
+\section*{Tables}
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\caption{Departures from the conditions for cancellation. Mechanisms M1--M4 identify the violated assumption and the direction of the resulting incidence-estimation error under the stated model; where direction depends on parameters, no universal sign is implied.}\label{tab:failure_modes}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mechanism
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Violates
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Direction
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{M1. Absorbing loss.} \(\mu>0\): death or permanent departure, no return flow. & Corollary 2's no-absorbing-loss condition & Attenuation under stationary susceptible-only replacement (Corollary 4) \\
+\textbf{M2. Differential acquisition.} State-average hazards differ, or acquisition selects histories with different prospects of observability. & Corollary 2, condition (3) & Depends on the acquisition and continuation weights \\
+\textbf{M3. Infection-dependent movement.} Incident-case continuation differs from reference continuation. & Corollary 2, condition (4) & Sign depends on the continuation differences \\
+\textbf{M4a. Demographic non-stationarity.} \(g_E(u;t)\ne1\); under scalar growth \(g_E=e^{-\rho u}\). & Corollary 2, condition (2) & \(\rho>0\): attenuation; \(\rho<0\): inflation \\
+\textbf{M4b. Susceptible movement non-stationarity.} State composition drifts, or the susceptible reference history law fails to preserve the observable fraction. & Corollary 2, condition (1) & Either sign \\
+\end{longtable}
+}
+
+\clearpage
+{\small
+\begin{longtable}[]{@{}lll@{}}
+\caption{Recency-assay calibration families and sensitivity-analysis range. Duong-type estimates use LAg avidity without a viral-load criterion; CEPHIA-derived estimates incorporate viral-load criteria. The evaluated range is a sensitivity sweep, not an independently estimated calibration family.}\label{tab:calibration_families}\\
+\toprule\noalign{}
+calibration family & subtype-C MDRI & viral-load criterion \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Duong-type & 130--152 d & none \\
+CEPHIA-derived & 163--182 d & required \\
+\textbf{bases evaluated in §4} & \textbf{94--251 d} & --- \\
+\end{longtable}
+}
+
+\clearpage
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\caption{Numerical-study inputs, provenance classifications, and sensitivity ranges. Published or derived inputs are distinguished from assumed scenarios and the unidentified state-specific acquisition hazard; historical prison estimates serve as contextual overlays, not fitted hazard ratios.}\label{tab:parameter_summary}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+symbol
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+meaning
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+status
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+value used
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\Omega_{T^*}\) & mean duration of recent infection & sourced & 151 d (gamma 163/260); CEPHIA re-estimate 182.4 d (161--213) \\
+\(\theta\) & background HIV testing rate & sourced & 0.844 y\(^{-1}\) (Poisson) \\
+\(c\) & testing-based exclusion cutoff & \textbf{sourced} & 0.25 y = 3 months, per protocol \\
+\(\mu_E\) & absorbing loss from \(E\) & illustrative (ALIVE-informed) & 0.040 y\(^{-1}\); range 0.037--0.045; evaluated to 0.10 \\
+migration & permanent exit & \textbf{not sourced} & omitted; net effect depends on entry and exit \\
+\(q\) & unobservable occupancy & derived, three routes & 6--8\%; \(q_J=0.03\), \(q_P=0.05\) \\
+\(\beta_J\) & return from jail & sourced & 11.4 y\(^{-1}\) (32 d) \\
+\(\beta_P\) & return from prison & sourced & 0.37 y\(^{-1}\) (2.7 y) \\
+\(\mu'\) & in-custody mortality & sourced, non-influential & 0.002 y\(^{-1}\) \\
+\(\rho\) & catchment growth & sourced & \(\approx0\) \\
+\(\eta_k\) & relative acquisition hazard & \textbf{unidentified} & free axis, 0 to 1.8; literature overlay 0.03--0.07 for prison \\
+\end{longtable}
+}
+
+\clearpage
+\begin{table}[p]
+  \centering
+  \small
+  \caption{Recovery of nine signed incidence biases in Pan et al.'s
+  preprint Table 1 when \(w_t\equiv1\). The last three columns are in
+  \(10^{-3}\,\mathrm{y}^{-1}\). Bias is \(\lambda_E(\exp(\mathrm{LEL})-1)\),
+  using \(\lambda_E=0.032\,\mathrm{y}^{-1}\) and the 101-day window/194-day
+  shadow gamma basis from Gao and Bannick \cite{gao2022}.}
+  \label{tab:pan_recovery}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    $c$ (y) & $\theta$ (y$^{-1}$) & $r$ & computed bias & preprint bias & difference \\
+    \midrule
+    0.0 & 1.0 & 0.0 & -9.967 & -9.95 & -0.0172 \\
+    0.0 & 1.0 & 0.6 & -3.987 & -3.98 & -0.0069 \\
+    0.0 & 2.0 & 0.0 & -15.060 & -15.03 & -0.0303 \\
+    0.25 & 1.0 & 0.0 & -5.941 & -5.93 & -0.0109 \\
+    0.25 & 1.0 & 0.6 & -1.364 & -1.36 & -0.0039 \\
+    0.25 & 1.0 & 1.0 & 1.687 & 1.68 & 0.0074 \\
+    0.25 & 2.0 & 0.0 & -8.984 & -8.97 & -0.0140 \\
+    0.25 & 2.0 & 0.6 & -0.097 & -0.1 & 0.0033 \\
+    0.25 & 2.0 & 1.0 & 5.828 & 5.82 & 0.0081 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+  \centering
+  \small
+  \caption{Incidence-estimator ratios under stationary mixtures of movement propensity. Mortality scenarios assume stationary susceptible-only replacement. The first numerical column verifies cancellation under the five conditions of Corollary 2; subsequent columns illustrate departures under suppressed acquisition and absorbing loss.}
+  \label{tab:frailty_mixtures}
+  \begin{tabular}{lrrr}
+    \toprule
+    stratification & $\hat\lambda/\lambda_E$ & $\eta=0$, with $\mu$ & $\eta=1$, with $\mu$ \\
+    \midrule
+    homogeneous & 1.000000000 & 0.9442 & 0.9793 \\
+    20\% at 3x mean & 1.000000000 & 0.9457 & 0.9792 \\
+    10\% at 6x mean & 1.000000000 & 0.9491 & 0.9792 \\
+    5\%/15\%/80\% at 8x/2x/resid & 1.000000000 & 0.9500 & 0.9792 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+  \centering
+  \small
+  \caption{Effect of absorbing loss with stationary susceptible-only replacement on the adjusted incidence-estimator ratio and the composed screening-selection zero-bias boundary. $\Omega_{\mu}/\Omega_{T^*}$ gives the estimator ratio; $r^\star$ is the attendance-ratio boundary and the indicator denotes $r^\star>1$.}
+  \label{tab:absorbing_loss}
+  \begin{tabular}{lrrr}
+    \toprule
+    $\mu$ (y$^{-1}$) & $\Omega_\mu/\Omega_{T^*}$ & $r^\star$ & $r^\star>1$ \\
+    \midrule
+    0.0000 & 1.0000 & 0.8098 & 0 \\
+    0.0100 & 0.9946 & 0.8311 & 0 \\
+    0.0200 & 0.9892 & 0.8527 & 0 \\
+    0.0400 & 0.9786 & 0.8967 & 0 \\
+    0.0600 & 0.9682 & 0.9418 & 0 \\
+    0.0850 & 0.9554 & 0.9995 & 0 \\
+    0.1000 & 0.9479 & 1.0350 & 1 \\
+    0.1500 & 0.9237 & 1.1578 & 1 \\
+    0.2000 & 0.9006 & 1.2877 & 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\clearpage
+\section*{Figure legends}
+\begin{figure}[h]
+  \centering
+  \caption{Historical observability weight \(w_t(u)\) by mechanism: absorbing loss,
+  transient movement, and their combination. All transient-movement curves use
+  \(q=8\%\) and a mean unobservable sojourn of 32 days
+  (\(\beta_O=11.41\ \mathrm{y}^{-1}\)). In the equilibrium case with
+  acquisition invariance and no absorbing loss, transient movement alone gives
+  \(w_t(u)\equiv1\).}
+  \label{fig:figure_1}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \caption{Exact cancellation is invariant to occupancy and sojourn. $\hat\lambda/\lambda_E$ against the share of person-time spent unobservable, across sojourn lengths, under the five conditions of Corollary 2.}
+  \label{fig:figure_2}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \caption{Analytic predictions against an independently written generative simulator. (A) Census sampling, seven population scenarios. (B) Composed with the screening and prior-testing stages. All 19 comparisons agree within $|t|=2.20$ on 23 degrees of freedom.}
+  \label{fig:figure_3}
+\end{figure}
+\end{document}

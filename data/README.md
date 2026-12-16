@@ -15,7 +15,7 @@ checked against its source rather than against a summary. Publisher PDFs and sup
 `data/cephia_public_use_dataset_20210604.csv` (gitignored). Tests requiring it skip when absent.
 
 **Vera Institute Incarceration Trends** — `incarceration_trends_county.csv` from
-github.com/vera-institute/incarceration-trends (`main`).
+the Vera Institute repository. Revisions [c4fdb7a](https://github.com/vera-institute/incarceration-trends/commit/c4fdb7afcf15ef06e14d60731883a780b2d2493b) and [a8ea661](https://github.com/vera-institute/incarceration-trends/commit/a8ea66125617b40e5e2f687b01cb0ae2ad88266d) each match the nine frozen 2019 county rows on jail population, prison population and population aged 15–64. The original extraction date is unknown.
 
 **BJS** — Prisoners and Jail Inmates statistical-tables series, bjs.ojp.gov.
 

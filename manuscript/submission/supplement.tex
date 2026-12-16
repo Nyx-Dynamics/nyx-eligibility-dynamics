@@ -1,0 +1,519 @@
+\documentclass[12pt,a4paper]{article}
+
+% Submission source compiled directly by make sim.
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{newtxtext}
+\usepackage{amsmath,amssymb,amsthm}
+
+% Greek and symbols reach the prose as literal Unicode rather than as math, so
+% pnglatex needs them declared. Mapped to math equivalents so they typeset the
+% same as the surrounding notation.
+\DeclareUnicodeCharacter{03A9}{\ensuremath{\Omega}}
+\DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
+\DeclareUnicodeCharacter{03B7}{\ensuremath{\eta}}
+\DeclareUnicodeCharacter{03B8}{\ensuremath{\theta}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\DeclareUnicodeCharacter{03C1}{\ensuremath{\rho}}
+\DeclareUnicodeCharacter{03C6}{\ensuremath{\varphi}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{207B}{\ensuremath{^{-}}}
+\DeclareUnicodeCharacter{00B9}{\ensuremath{^{1}}}
+\DeclareUnicodeCharacter{00B7}{\textperiodcentered}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+
+\usepackage{booktabs,longtable,array,calc}
+% pandoc's longtable column specs use \real{} from calc; without it every
+% table raises "Missing number" and typesets at zero width.
+\usepackage{caption}
+\captionsetup{labelformat=empty,justification=raggedright,singlelinecheck=false}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\usepackage{graphicx}
+\graphicspath{{./}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,doi=true,url=true,isbn=false]{biblatex}
+\addbibresource{references_clean.bib}
+\AtBeginDocument{\let\cite\supercite}
+
+% The section files carry their own numbers in the heading text ("3.2 The
+% recency function"), so LaTeX's automatic numbering produced "0.4.2 3.2 ...".
+% Suppress it and let the prose numbering stand, which is what every
+% cross-reference in the text refers to.
+\setcounter{secnumdepth}{-2}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\title{Temporary Loss of Eligibility and Bias in\\
+Cross-Sectional HIV Incidence Estimation}
+\author{A.C.\ Demidont, DO\textsuperscript{1}%
+\thanks{ORCID: 0000-0002-9216-8569; corresponding author: \href{mailto:ac.demidont@outlook.com}{ac.demidont@outlook.com}.}
+\and Andrew G. Letizia, MD, FIDSA\textsuperscript{2}
+\\[0.5em] \small \textsuperscript{1}Nyx Dynamics LLC, Philadelphia, PA
+\\ \small \textsuperscript{2}Chief, Division of Infectious Diseases; Professor of Medicine,
+\\ \small Jacobs School of Medicine and Biomedical Sciences, University at Buffalo, Buffalo, NY;
+}
+\date{Supplement revised 24 November 2026}
+\begin{document}
+\maketitle
+
+\section{S1. Site-level carceral exposure parameters}
+
+For the site-level sensitivity of §S2 we use the nine United States counties hosting PURPOSE 4 (NCT06101342) \cite{purpose4}, chosen because it is the cleanest available anchor for carceral geography in an HIV prevention trial. The registry record describes a phase 2, open-label, multicenter, randomized study of the pharmacokinetics and safety of twice-yearly subcutaneous lenacapavir for pre-exposure prophylaxis in people who inject drugs in the United States, with eligibility from 18 years and no upper bound, nine locations, and \textbf{181 participants enrolled}; it began in December 2023 and reached actual primary completion in July 2026.
+
+The adult eligibility criterion defines the denominator adjustment for the site illustration. ALIVE mortality serves as a sensitivity input (§3.1). At 181 participants across nine sites --- roughly twenty each --- \textbf{no site-level empirical claim would be supportable from this trial even in principle}, which is part of why §S2 is a break-even calculation rather than a correction. \textbf{No efficacy estimate from this trial is corrected or commented on}; it is a phase 2 pharmacokinetics and safety study and reports none.
+
+The nine registry locations map to counties as follows, and the mapping is one-to-one: Los Angeles and San Diego, California; Miami, Florida (Miami-Dade); Baltimore, Maryland (Baltimore City); Newark, New Jersey (Essex); The Bronx, New York; Philadelphia, Pennsylvania; Houston, Texas (Harris); and Morgantown, West Virginia (Monongalia).
+
+Jail and prison counts are taken at county level for 2019 \cite{vera}, the last year with harmonized county-level estimates across all nine counties. \textbf{2019 is a fixed pre-pandemic structural anchor and is not assumed to be conservative} --- the data disprove that reading. Post-2019 jail trajectories are heterogeneous in both magnitude and direction: relative to 2019, jail populations stand at 0.46 in the Bronx and 0.70 in San Diego, but 1.02 in Miami-Dade, 1.05 in Monongalia and 1.09 in Essex. Four of nine counties are at or above their 2019 level, so a single national multiplier would have been wrong in direction for them. A secondary analysis updates the jail component with the most recent local data while retaining the 2019 prison component, county-level post-2019 prison counts being unavailable.
+
+Incarceration rates are published against total or 15--64 populations while trial eligibility is 18+, so a denominator conversion is required. A national 15--64 to 18+ ratio of 0.8333 was replaced with county-specific ratios from Census Population Estimates 2019 \cite{censuspep2019}, which range from 0.834 (Miami-Dade) to 0.908 (Harris). The national factor systematically understated exposure in counties with younger adult age structures, by up to 12.4\%. Consistent with §3.1, the correction is applied to the denominator only.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{S2. Site-specific break-even relative acquisition hazards}
+
+To indicate the range of \(\eta\) at which the composed boundary would cross unity in real catchments, we evaluated nine United States counties with published jail and prison occupancy, using county-specific age denominators (Table S3b in §S8). Break-even \(\eta\) ranged from 0.04 (San Diego) to 0.55 (Baltimore City); in two counties, Bronx and Miami-Dade, the boundary never crosses unity for any \(\eta\in[0,1]\).
+
+
+
+The trial enrolled 181 participants across those nine sites, so roughly twenty each; no site-level empirical claim would be supportable from it even in principle. \textbf{This is a sensitivity range, not an epidemiologic claim about any site.} It states the value \(\eta\) would have to take for the two selection mechanisms to stop canceling, given that county's carceral occupancy. It does not assert that \(\eta\) takes that value anywhere, and no trial estimate is corrected on its basis. Its purpose is to show that the break-even value lies inside the plausible interval implied by the only available incidence comparison, so the question is empirical rather than hypothetical.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{S3. Comparison with covariate-reweighting methods}
+
+Covariate transport by reweighting --- matching the survey population to the trial-eligible population on measured covariates --- addresses a different failure and does not remove this one. The comparison uses the structure of their estimator as implemented in their own released code at commit \texttt{0581bb6} rather than as inferred from the paper: the weight is a logistic-regression predicted probability of trial membership fitted among the HIV-negative, and it multiplies numerator and denominator alike, so it cancels wherever it is constant and acts only between covariate strata. In a population where the observable and target covariate distributions coincide, which is the counterfactual-placebo case of interest, reweighting removes 0\% of the bias: the naive and reweighted estimates are identical at 0.0387 against a truth of 0.0400, both attenuated by 3.3\% (Table S2 in §S8). Where the distributions differ, reweighting performs as designed, removing 91.3\% and 96.8\% of a much larger composition-driven bias in the two enriched cases.
+
+
+
+The reason is structural. Reweighting corrects the \emph{composition} of the sampled population; it cannot correct the within-stratum duration component, which is below unity in every stratum, so any weighted average of within-stratum factors remains below unity. The two methods are complementary rather than alternative: reweighting for covariate imbalance, the weight \(w_t\) for eligibility dynamics.
+
+\section{S4. Recency function: re-estimation and comparison with trial calibration}
+
+We re-estimated \(\varphi\) from the CEPHIA public-use dataset \cite{cephia} (Zenodo 10.5281/zenodo.4900634) following the \texttt{XSRecency} procedure \cite{xsrecency}: Evaluation Panel, LAg-Sedia consolidated final result, subtypes A1/B/C/D, logit polynomial in years since estimated date of detectable infection, fitted by GEE clustered on participant with an independence working correlation. For subtype C with ODn \(\le1.5\) and viral load \(>75\) copies/mL, MDRI is 182.4 d (95\% CI 161--213, 194 participants). Table S1 reports every algorithm fitted and Figure S2A the resulting curve against the parametric bases. Pan's published 163 d falls inside that interval, and the estimate is stable across polynomial degree and fit horizon.
+
+Duong et al. \cite{duong2015} report, by binomial regression over all data points, MDRI of 130 d (95\% CI 118--142) at ODn \(\le1.5\) with proportion false-recent 1.6\%; by subtype, 129 d for B, 122 d for AE, 109 d for A\&D and 152 d for C.
+
+\textbf{Comparison with the PURPOSE 2 calibration.} For power calculations, the PURPOSE 2 statistical analysis plan assumed an MDRI of 173 d (relative SE 6.5\%) and an FRR of 1.5\% (relative SE 70\%) in §1.5 (pp.~19--20) \cite{purpose2sap}. For the primary analysis it specified a two-year cutoff and weighted subtype-specific parameters using the country distribution of infections. With Sedia LAg-EIA ODn \(\le1.5\) and HIV-1 RNA \(>75\) copies/mL, the subtype-C values from Kassanjee et al.\ \cite{kassanjee2016} were 163 d and 1.4\% (Tables 6-2 and 6-3, pp.~65--66 of the plan). Our subtype-C estimate of 182.4 d (95\% CI 161--213) uses these assay thresholds. The interval includes 163 d. Both calibrations draw on CEPHIA data.
+
+The plan also reports a package-insert MDRI of 130 d (95\% CI 118--142) at a one-year cutoff with a viral-load threshold of 1000 copies/mL (Table 6-3, note). Its one-year supportive analysis is distinct from the two-year primary analysis (§6.4.1.1) \cite{purpose2sap}. The consensus statement discusses the choice of cutoff \cite{parkin2023}.
+
+\textbf{The calibration base is narrower than the literature suggests.} Gao and Bannick's simulation studies repurpose the longitudinal sampling structure of the Duong dataset while defining synthetic recency tests of their own, whereas later applied analyses in this line use CEPHIA-derived parameters. That argues for reporting across recency-function families, and against treating agreement with any single calibration as external validation.
+
+\section{S5. False-recency-rate behavior beyond the recency window}
+
+Gao \& Bannick's Assumption B.1, a constant false-recency rate beyond \(T^*\), does not hold in the CEPHIA data, and the direction of the violation depends on who is counted. Among treatment-naive, non-elite-controller visits the raw test-recent proportion declines from 4.6\% at 730--1095 d to 3.3\% at 1095--1825 d to zero beyond (\(n=1{,}603\)). Across all visits in the same frame it instead \textbf{rises} in the final bin (19.4\%, 16.9\%, 30.8\%; \(n=1{,}886\)), because antiretroviral treatment drives LAg ODn back down and treated individuals therefore re-enter the recent category at long infection duration. Neither tail is flat (Figure S2B).
+
+This is a further reason the viral-load criterion matters: the criterion is what removes the treated from the recent category. §4 evaluates the cancellation across recency functions of materially different shape for the same reason.
+
+\section{S6. Parameter provenance}
+
+\textbf{Occupancy, three routes.} \emph{Route A, prevalence by duration.} NHBS 2018 \cite{nhbs2021} gives past-12-month incarceration among PWID of 21.0\% (not homeless) and 43.3\% (homeless) across 23 cities. Combined with a BJS mean jail stay of 32 d \cite{bjs_jail2023} and assumptions about episode count, this yields \(q\) from 1.84\% (21\%, one episode) to 7.59\% (43.3\%, two episodes).
+
+\emph{Route B, point-prevalence ratio.} In steady state a cross-sectional share equals a person-time share. Degenhardt et al.~(2026) \cite{degenhardt2026} report injection-drug-use prevalence among incarcerated people in North America of 13.4\% (95\% CI 10.3--16.8), corresponding to 246,500 (190,500--308,500) incarcerated people who have injected. Against an estimated 3.70 M US PWID in 2018 \cite{bradley2023}, \(q=6.66\%\) (5.15--8.34\%). This route uses no BJS input.
+
+\emph{Route C, BJS rates with enrichment.} The 2022 year-end imprisonment rate of 453 sentenced prisoners per
+100,000 U.S. adult residents \cite{bjs_prisoners2022}, scaled by the national jail:prison ratio and by the injection enrichment implied by Degenhardt gives \(q=6.70\%\).
+
+Routes B and C agree to 0.04 percentage points. They are not independent, since Route B uses Degenhardt's injection prevalence among incarcerated people directly and Route C applies the injection enrichment implied by the same source, so the agreement shows that a prevalence-ratio route and a BJS-rate route reach the same place given that common enrichment factor, and does not corroborate it from independent data. The jail multiplier is independently validated: BJS jail (253 per 100,000 adults) plus prison (453) is 706, against 698 from the multiplier construction, accurate to 1\%.
+
+\textbf{The construction that was rejected.} Jail incarceration peaks at ages 25--34 (480 per 100,000) and 35--44 (426), the bands PWID predominantly occupy, and age-standardizing to a PWID structure gives a 1.40× uplift. Applying that uplift \emph{and} the injection enrichment double-counts, because part of the enrichment ratio exists precisely because PWID occupy high-incarceration age bands. The age correction is therefore applied to denominators only (§S1), never layered on the enrichment.
+
+\textbf{Prison sojourn distribution.} Median time served is 1.3 y against a mean of 2.7 y \cite{kaeble2021}, whereas an exponential with mean 2.7 y has median 1.87 y. The true distribution is therefore more right-skewed than exponential, with more short stays and a longer tail than the model represents. Corollary 2 allows this sojourn distribution when susceptible movement equilibrium and acquisition balance hold. Corollary 3 also requires the stratum and pooling conditions stated there. Where sojourn length enters the magnitude of an effect (Corollary 5), a single-exponential prison state is an approximation and a two-component mixture would represent the release distribution better.
+
+\textbf{Testing process, Poisson against uniform.} Calibrating a uniform inter-test distribution to the same NHBS observation gives gaps \(\mathrm{Unif}[0,2.905]\) and a mean interval of 1.45 y, against 1.18 y under Poisson, and a systematically more favorable zero-bias boundary. Poisson is therefore the conservative choice as well as the one Pan's main analysis uses.
+
+\textbf{Stated limitations of the occupancy parameterization.} State-level jail rates are unpublished, so the jail component applies a national jail:prison ratio and the \emph{ordering} of occupancy across sites is more reliable than its level. The injection enrichment is North-America-wide applied per state, understating between-state spread if enrichment correlates with incarceration. BJS imprisonment counts sentenced prisoners, so pretrial detention enters only through the jail component. Degenhardt's numerator is ``ever injected'' against Bradley's current-injection denominator, which biases Route B upward.
+
+\textbf{Data provenance and reproducibility.} This analysis uses published, pre-existing summaries and archived statistical tables rather than individual-level linked clinical records. Section-specific citations identify the original data products, and the associated research archive retains source tables and transformation notes where available. Because not every source download date or extraction criterion can be reconstructed from the manuscript alone, the archive should be consulted before reproducing a site-level estimate. Route C uses Table 6 of the August 2025 revision of
+\emph{Prisoners in 2022 -- Statistical Tables} (NCJ 307149)
+\cite{bjs_prisoners2022}.
+
+\section{S7. Proofs}
+
+Notation follows §2 of the main text. Each proof is stated for the result named in its heading.
+
+\subsection{Theorem 1}
+
+\emph{Proof.} Consider susceptibles in living state \(k\) during \([t-u-\mathrm{d}u,\,t-u)\). Their number is \(n_{0k}(t-u)\) and each acquires infection in that interval with probability \(\lambda_k(t-u)\,\mathrm{d}u + o(\mathrm{d}u)\), so the expected number of incident infections in state \(k\) is \(n_{0k}(t-u)\lambda_k(t-u)\,\mathrm{d}u\). By E.1 each such individual occupies state \(\ell\) at \(t\) with probability \([P_1(u)]_{k\ell}\); those with \(\ell=E\) satisfy \(A(t)=1\) and are eligible for sampling. By E.2 each eligible individual of duration \(u\) is classified test-recent with probability \(\varphi(u)\), irrespective of path. Each observable individual enters the sample with probability \(\kappa_t\). Summing over \(k\in\mathcal{L}\) gives integrand \(\kappa_t\varphi(u)\sum_{k}n_{0k}(t-u)\lambda_k(t-u)[P_1(u)]_{kE}\); integrating over \(u\in[0,T^*)\) and using \(\varphi(u)=0\) beyond \(T^*\) yields the first identity. The second holds because the HIV-negative sample is drawn from susceptibles with \(Z(t)=E\), each included with the same probability \(\kappa_t\). \(\blacksquare\)
+
+\subsection{Theorem 2}
+
+\emph{Proof.} By Theorem 1, the stated convergence of the scaled counts and the positive limiting negative count, \(\hat\lambda \to \mathbb{E}[N_{\mathrm{rec}}]/(\mathbb{E}[N_-]\,\Omega_{T^*})\), in which \(\kappa_t\) cancels. Write \(n_{0k}(t-u)=N_0(t-u)\pi_k(t-u)\) with \(N_0=\sum_{\ell\in\mathcal{L}}n_{0\ell}\), and \(\lambda_k(t-u)=\lambda_E\eta_k(t-u)\) using local constancy of \(\lambda_E\). Then
+
+\[
+\mathbb{E}[N_{\mathrm{rec}}]
+=\kappa_t\lambda_E\!\int_0^{T^*}\!\!\varphi(u)N_0(t-u)\sum_{k}\pi_k(t-u)\eta_k(t-u)[P_1(u)]_{kE}\,du .
+\]
+
+Substituting \(N_0(t-u)=n_{0E}(t-u)/\pi_E(t-u)\) gives \(N_0(t-u)\sum_k(\cdot) = n_{0E}(t-u)\,s_t(u)\), and cancelling the common sampling factor with \(\mathbb{E}[N_-]=\kappa_t n_{0E}(t)\) converts \(n_{0E}(t-u)\) to \(g_E(u;t)\). This identifies the ratio
+limit with the recency-weighted average of \(w_t\). The derivation uses
+the actual time-varying acquisition flow and imposes no uniform
+infection-time density. \(\blacksquare\)
+
+\subsection{Corollary 2 (exact cancellation)}
+
+\emph{Proof.} Fix \(s=t-u\). Let \(N_0(s)\) be the living susceptible
+count. The acquisition rate from histories in \(dh\) is
+\(N_0(s)a_s(h)\mu_s(dh)\). By conditions (4) and (5), their observability
+at \(t\) is governed by the reference continuation probability
+\(K_{s,t}(h)\) on the living states. Thus the expected rate of infections
+at \(s\) observable at \(t\) is
+\[
+N_0(s)\int a_s K_{s,t}\,d\mu_s
+=
+N_0(s)\left[
+  \lambda_E\pi_E+\operatorname{Cov}_{\mu_s}(a_s,K_{s,t})
+\right].
+\]
+Here condition (1) gives the mean of \(K_{s,t}\) and the state-average
+part of condition (3) gives the mean of \(a_s\). The history law at acquisition
+is \(a_s(h)\mu_s(dh)/\lambda_E\). Its mean continuation probability
+equals the reference mean precisely when the covariance is zero.
+
+By condition (2), \(N_0(s)\pi_E=n_{0E}(s)=n_{0E}(t)\). Dividing the
+rate by \(\lambda_E n_{0E}(t)\) gives the full-history historical
+observability weight,
+\[
+w_t(u)=1+\frac{\operatorname{Cov}_{\mu_s}(a_s,K_{s,t})}{\lambda_E\pi_E}.
+\]
+Condition (3) gives \(w_t(u)=1\) almost everywhere. Path-independent
+recency and neutral sampling then give
+\[
+\mathbb{E}[N_{\mathrm{rec}}(t)]
+ =\kappa_t\lambda_E n_{0E}(t)\int_0^{T^*}\varphi(u)\,du,
+\qquad
+\mathbb{E}[N_-(t)]=\kappa_t n_{0E}(t).
+\]
+The ratio of these expectations divided by \(\Omega_{T^*}>0\) is
+\(\lambda_E\), the probability limit under the stated large-sample
+assumptions. Under the five conditions,
+\(\lambda_E n_{0E}(t)\) is constant in \(u\). Normalizing this observable
+incident flow across the recency window gives a uniform density there.
+For a fixed recency function, the same calculation before
+setting the covariance to zero gives consistency exactly when its
+\(\varphi\)-weighted integral vanishes. \(\blacksquare\)
+
+\subsection{Corollary 2a (Markov specialization)}
+
+\emph{Proof.} With \(Q_0=Q_1\) and no absorbing loss,
+\(\boldsymbol\pi^{\!\top}Q_1=\mathbf{0}^{\!\top}\) gives
+\(\boldsymbol\pi^{\!\top}P_1(u)=\boldsymbol\pi^{\!\top}\).
+The susceptible reference continuation therefore has observable
+probability \(\pi_E\). Also,
+\(K_{s,t}(h)=[P_1(u)]_{kE}\) for every history ending in state \(k\).
+Taking the conditional expectation of \(a_s\) given \(k\) inside
+\(\int a_s K_{s,t}\,d\mu_s\) gives \(\lambda_E\pi_E\) under equal
+state-average hazards. Both parts of condition (3) then hold.
+\(\blacksquare\)
+
+\subsection{Corollary 3 (unobserved heterogeneity in movement propensity)}
+
+\emph{Proof.} In stratum \(z\), write \(n_{0E,z}(t)=N_{0,z}(t)\pi_{E,z}\),
+where \(N_{0,z}(t)\) is its living susceptible count. Corollary 2 gives
+\(\mathbb{E}[N_{\mathrm{rec},z}]=\kappa_t\Omega_{T^*}\lambda_z n_{0E,z}(t)\)
+and \(\mathbb{E}[N_{-,z}]=\kappa_t n_{0E,z}(t)\).
+Sum these expected counts over strata, then use the common sampling
+and calibration factors in the probability limit:
+\[
+\hat\lambda\xrightarrow{p}
+\frac{\sum_z n_{0E,z}(t)\lambda_z}{\sum_z n_{0E,z}(t)}
+=\frac{\sum_z w_z\pi_{E,z}\lambda_z}{\sum_z w_z\pi_{E,z}}.
+\]
+The denominator before normalizing by the total susceptible count is the
+number of observable susceptibles at survey. \(\blacksquare\)
+
+For example, equally sized susceptible strata with observable fractions
+0.8 and 0.2 and constant acquisition intensities 0.02 and 0.04 have pooled
+state-average hazards 0.024 in \(E\) and 0.036 outside \(E\). If reference
+continuation preserves each observable fraction and acquisition leaves
+movement unchanged, the pooled acquisition flow ending observable and the
+pooled acquisition flow starting observable both equal 0.012 per living
+susceptible person-year. Yet the pooled acquisition--continuation covariance
+is \(0.012-0.030(0.5)=-0.003\). This example satisfies the within-stratum
+conditions and illustrates why the pooled sufficient conditions can fail.
+
+\subsection{Composition with screening and prior testing}
+
+Let \(D\) indicate attendance and passage of the prior-testing rule.
+Write \(D_-\) for the probability of \(D=1\) among survey-time
+observable susceptibles, and assume \(D_->0\). Let \(J_t(u)\) be the rate of
+acquisition at \(s=t-u\) among cases that are observable and pass selection
+at \(t\). For susceptible history law \(\mu_s\),
+\[
+J_t(u)=N_0(s)\!\int a_s(h)
+  \Pr\{Z(t)=E,D=1\mid \text{acquisition at }s,h\}\,\mu_s(dh).
+\]
+Under duration-specific recency among selected cases and zero FRR, the
+recent count is proportional to
+\(\int_0^{T^*}\varphi(u)J_t(u)\,du\), while the negative count is
+proportional to \(n_{0E}(t)D_-\) with the same sampling scale. This
+formulation excludes infections acquired before catchment entry.
+
+Under the factorization in §2.7, write \(F(v)=1-e^{-\theta v}\),
+\(P_0=e^{-\theta c}\), and \(r=q_1/q_0\). For \(u\le c\), passing the
+no-recent-test rule requires no scheduled test in the last \(c\), so
+the conditional kept probability among observable positives is \(q_0P_0\).
+For \(u>c\), under stop-when-positive testing, either the first test
+after infection occurs more than \(c\) before survey, giving
+\(q_1 F(u-c)\), or no test occurs after infection, giving
+\(q_0e^{-\theta u}\). A first positive test inside the exclusion
+window fails the rule. For negatives \(D_-=q_0P_0\). Consequently
+\(J_t(u)=\lambda_E n_{0E}(t)w_t(u)D_- B(u)\), where
+\[
+B(u)=
+\begin{cases}
+1, & u\le c,\\
+1-(1-re^{\theta c})[1-e^{\theta(c-u)}], & u>c .
+\end{cases}
+\]
+Integrating \(\varphi(u)w_t(u)B(u)\) proves the expression in §2.7.
+When the testing process or attendance depends on movement history beyond
+the stated conditioning, the joint probability in \(J_t(u)\) is required.
+
+\subsection{Nonzero false recency}
+
+Let \(\beta=\beta_{T^*}\) and \(D_\beta=\Omega_{T^*}-\beta T^*>0\).
+Suppose the long-duration test-recent probability among sampled positives
+equals \(\beta\), and the short-duration probability is \(\varphi(u)\).
+Subtracting \(\beta\) times the positive count removes the long-duration
+contribution in expectation, and centers the short-duration probability
+at \(\varphi(u)-\beta\). With neutral sampling the ratio limit is therefore
+\[
+\operatorname{plim}\frac{\hat\lambda_\beta}{\lambda_E}
+=\frac{\int_0^{T^*}(\varphi(u)-\beta)w_t(u)\,du}{D_\beta}.
+\]
+For screening, the analogous limit is obtained using
+\(J_t(u)/[\lambda_E n_{0E}(t)D_-]\) in place of \(w_t(u)\), provided the
+short-duration probability still applies among selected cases and the
+selected long-duration average equals the calibration \(\beta\).
+Otherwise the centered recent count includes the residual expected
+long-duration recent count minus \(\beta\) times the corresponding
+long-duration positive count. A constant census tail need not remain
+appropriately calibrated after selection on histories related to assay
+response.
+
+\section{S8. Supplementary figures and tables}
+
+Figures S1 and S2 and Tables S1--S4 are presented below in numerical order.
+The mortality and acquisition sensitivity calculations in Figure S1
+and Tables S3a--S3b hold the susceptible pool stationary by susceptible-only
+replacement, with no pre-entry infections contributing to the recent count.
+These scenarios use the rates in §3.1 and the screening assumptions in §2.7. Tables S3a and S3b are complementary components of the third supplementary table group. Original data values and source labels are unchanged.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figure_s1.png}
+  \caption*{\textbf{Figure S1.} Composed zero-bias boundary over state-specific relative acquisition hazards $(\eta_J,\eta_P)$ at $q_J=3\%$ and $q_P=5\%$. The contour marks $r^\star=1$; values are sensitivity calculations.}
+  \label{fig:figure_s1}
+\end{figure}
+
+
+\begin{figure}[htbp]  \centering
+  \includegraphics[width=\textwidth]{figure_s2.png}
+  \caption*{\textbf{Figure S2.} CEPHIA-derived recency-assay response. (A) Subtype-C fitted response compared with two parametric bases. (B) Test-recent proportions beyond $T^*$ by infection duration and treatment inclusion; both empirical tails depart from a constant false-recency rate.}
+  \label{fig:figure_s2}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption*{\textbf{Table S1.} CEPHIA recency-assay mean duration of recent infection (MDRI) and shadow period by subtype and viral-load threshold. Values are derived from the public-use dataset; participant counts reflect the fitted data.}
+  \label{tab:table_s1}
+  \begin{tabular}{lrrrr}
+    \toprule
+    subtype & VL threshold (copies/mL) & MDRI (d) & shadow (d) & participants \\
+    \midrule
+    C & 75 & 182.4 & 142.1 & 194 \\
+    C & 1000 & 154.3 & 123.9 & 194 \\
+    B & 75 & 171.3 & 138.4 & 229 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption*{\textbf{Table S2.} Covariate reweighting under three target-population compositions. The same-covariate-distribution case retains within-stratum duration bias, whereas enriched target populations exhibit largely removable composition bias.}
+  \label{tab:table_s2}
+  \begin{tabular}{@{}p{0.23\linewidth}rrrccc@{}}
+    \toprule
+    case & truth & naive & reweighted & \shortstack{naive\\bias} & \shortstack{reweighted\\bias} & \shortstack{bias\\removed (\%)} \\
+    \midrule
+    same X distribution (counterfactual-placebo case) & 0.04000 & 0.03868 & 0.03868 & -0.0329 & -0.0329 & 0.0 \\
+    target enriched for high-removal & 0.04800 & 0.02741 & 0.04620 & -0.4290 & -0.0375 & 91.3 \\
+    target enriched for low-removal & 0.02800 & 0.04620 & 0.02741 & +0.6501 & -0.0211 & 96.8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption*{\textbf{Table S3a.} Composed zero-bias boundary $r^\star$ across a common relative acquisition hazard $\eta$ in temporarily unobservable states. Thresholds are sensitivity calculations, not estimated state-specific acquisition rates.}
+  \label{tab:table_s3a}
+  \begin{tabular}{lrr}
+    \toprule
+    $\eta$ & $r^\star$ & $r^\star>1$ \\
+    \midrule
+    0.00 & 1.0474 & 1 \\
+    0.05 & 1.0393 & 1 \\
+    0.25 & 1.0075 & 1 \\
+    0.50 & 0.9686 & 0 \\
+    0.75 & 0.9307 & 0 \\
+    1.00 & 0.8937 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption*{\textbf{Table S3b.} County-specific break-even relative acquisition hazards for nine PURPOSE 4 locations. Carceral occupancies are illustrative inputs, not measured HIV acquisition hazards; ``never" indicates no crossing over the evaluated range.}
+  \label{tab:table_s3b}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    site county & $q_J$ & $q_P$ & $r^\star$ at $\eta=0$ & $r^\star$ at $\eta=0.25$ & $r^\star$ at $\eta=0.5$ & \shortstack{break-even\\$\eta$} \\
+    \midrule
+    Bronx, NY & 0.0188 & 0.0262 & 0.9833 & 0.9607 & 0.9385 & never \\
+    San Diego, CA & 0.0231 & 0.0318 & 1.0042 & 0.9760 & 0.9484 & 0.037 \\
+    Miami-Dade, FL & 0.0185 & 0.0300 & 0.9857 & 0.9625 & 0.9396 & never \\
+    Los Angeles, CA & 0.0206 & 0.0490 & 1.0098 & 0.9801 & 0.9510 & 0.082 \\
+    Harris (Houston), TX & 0.0248 & 0.0586 & 1.0351 & 0.9986 & 0.9629 & 0.240 \\
+    Monongalia, WV & 0.0294 & 0.0260 & 1.0229 & 0.9898 & 0.9573 & 0.172 \\
+    Essex (Newark), NJ & 0.0318 & 0.0526 & 1.0569 & 1.0145 & 0.9731 & 0.337 \\
+    Philadelphia, PA & 0.0363 & 0.0886 & 1.1124 & 1.0544 & 0.9985 & 0.493 \\
+    Baltimore City, MD & 0.0385 & 0.1067 & 1.1426 & 1.0760 & 1.0121 & 0.549 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption*{\textbf{Table S4.} Invariance of the zero-bias boundary across recency-assay specifications under Poisson and uniform inter-test processes. Poisson invariance is analytical; uniform-process invariance is approximate.}
+  \label{tab:table_s4}
+  \begin{tabular}{@{}p{0.24\linewidth}rrrrrp{0.17\linewidth}@{}}
+    \toprule
+    inter-test model & $P_0$ & $r^\star$ min & $r^\star$ max & spread & \shortstack{relative\\spread} & invariance \\
+    \midrule
+    Exponential, theta=1 & 0.7788 & 0.7788 & 0.7788 & 0.00000 & 0.00000 & exact (provable) \\
+    Exponential, theta=0.844 (NHBS) & 0.8098 & 0.8098 & 0.8098 & 0.00000 & 0.00000 & exact (provable) \\
+    Uniform[0,3] & 0.8403 & 0.9002 & 0.9035 & 0.00332 & 0.00369 & approximate, 0.37\% \\
+    Uniform[0,4] & 0.8789 & 0.9287 & 0.9304 & 0.00171 & 0.00184 & approximate, 0.18\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{S9. Worked post-release example and finite-sample uncertainty}
+
+The illustration uses 32 days in custody and 368 days observable per
+cycle, with uniform phase in the susceptible reference population.
+The fixed spells make the current state alone insufficient to predict
+re-entry. In the history-dependent scenario acquisition intensity
+during the first 30 days after release is twice the later observable
+intensity. The latter is scaled so that the average in \(E\) and the
+custody hazard both equal \(0.038\,\mathrm{y}^{-1}\). Susceptible equilibrium is
+maintained with HIV-negative replacement at the acquisition phase. The
+spell lengths and hazard contrast define an illustrative scenario,
+without fitting a post-release hazard to individual records.
+
+For analytical evaluation, integrating the centered intensity over
+phases that end in \(E\) gives the covariance term in S7. An independent
+rejection sampler draws phases at infection proportional to acquisition
+intensity and advances each accepted phase to survey. At a 60-day lag the analytic historical weight is 1.00655451. Of
+250,000 independent intensity-weighted incident phases, 231,762 were
+observable at survey (seed 271828). Dividing the observed proportion
+\(\hat p\) by the known reference fraction \(\pi_E=0.92\) gives
+1.00766087. The Monte Carlo standard error,
+\(\sqrt{\hat p(1-\hat p)/250000}/\pi_E\), is 0.00056534, giving a
+normal 95\% Monte Carlo interval of [1.00655280, 1.00876894]. The
+estimate is 1.957 Monte Carlo standard errors above the analytic value.
+This measures uncertainty in the separate incident-phase validation.
+The survey estimator standard errors in Table S5 measure a different
+quantity. The positive 60-day effect is specific to this scenario.
+The fixed-spell illustration does not permit early reincarceration
+following release and therefore does not bound the magnitude or
+direction of history-selection effects under empirically observed
+recurrent incarceration processes.
+
+For finite-sample evaluation we sample a population with prevalence
+parameter 0.121 and the flat infection-duration construction of §3.2,
+before restricting to observable people. The negative phases are
+uniform and positive phases use the incidence-weighted sampler. For
+each cell we draw 1,000 independent survey replicates. We compare the
+Pan 163/260 gamma basis with the re-estimated CEPHIA subtype-C curve
+from 194 participants (MDRI 182.4 days), treating each curve and the
+FRR as fixed. This uses observed data for assay calibration; survey
+outcomes and acquisition histories are simulated. Neither calibration
+identifies the post-release hazard.
+
+Let \(R,P,N\) be individual indicators of observable recent, observable
+positive, and observable negative status, respectively, and let bars
+denote sample means. For \(n\) independent draws with \(\mathbb E[N]>0\),
+the delta-method variance of
+\(\hat\lambda_\beta=(\bar R-\beta\bar P)/(D_\beta\bar N)\) is
+\[
+\frac{\operatorname{Var}\bigl(R-\beta P-D_\beta\lambda_\infty N\bigr)}
+     {n D_\beta^2\,\mathbb E[N]^2},
+\]
+where \(\lambda_\infty\) is the scenario-specific probability limit.
+We estimate variance with the sample variance of the numerator
+influence term evaluated at \(\hat\lambda_\beta\), and use normal 95\%
+intervals. These intervals exclude uncertainty in calibration and
+assume independent survey draws.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption*{\textbf{Table S5.} Finite-sample results with post-release
+history selection. Limit, mean, SD and mean SE are in
+\(\mathrm{y}^{-1}\). Coverage is evaluated against the target observable
+incidence of \(0.038\,\mathrm{y}^{-1}\).}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Basis & FRR & \(n\) & Limit & Mean & SD & Mean SE & Coverage \\
+\midrule
+Pan & 0.0\% & 1000  & 0.03814 & 0.03811 & 0.01100 & 0.01064 & 92.4\% \\
+Pan & 0.0\% & 10000 & 0.03814 & 0.03798 & 0.00330 & 0.00339 & 95.6\% \\
+Pan & 1.5\% & 1000  & 0.03814 & 0.03883 & 0.01197 & 0.01173 & 93.5\% \\
+Pan & 1.5\% & 10000 & 0.03814 & 0.03802 & 0.00368 & 0.00370 & 94.2\% \\
+CEPHIA & 0.0\% & 1000  & 0.03819 & 0.03841 & 0.01012 & 0.00976 & 93.5\% \\
+CEPHIA & 0.0\% & 10000 & 0.03819 & 0.03807 & 0.00307 & 0.00310 & 94.9\% \\
+CEPHIA & 1.5\% & 1000  & 0.03820 & 0.03851 & 0.01029 & 0.01050 & 94.4\% \\
+CEPHIA & 1.5\% & 10000 & 0.03820 & 0.03806 & 0.00326 & 0.00332 & 94.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In this scenario the shift in the probability limit is small relative
+to sampling variation at both sample sizes. Introducing 1.5\% false
+recency increases the standard deviation, even with the correct
+calibration. With constant acquisition across phases, the analytic limit
+is 0.03800 under both calibrations and both FRRs. The code also reports
+coverage of the scenario-specific limit.
+
+\section{Use of artificial intelligence}
+
+Claude Opus 5.5 (Anthropic; CLI instance) and OpenAI GPT-5.6 assisted with drafting and editing this supplement. Zotero, including its AI-assisted functionality, was used for bibliographic and reference management. The main manuscript discloses the broader project use of these tools and OpenAI GPT-6.
+
+\AtNextBibliography{\raggedright\sloppy}
+\printbibliography[title={Supplementary references}]
+\end{document}
